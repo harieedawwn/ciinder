@@ -17,7 +17,7 @@
   }
 </script>
 
-<Sheet bind:open title={entry?.title ?? ''} vtName={open ? 'set-card' : undefined}>
+<Sheet bind:open wide title={entry?.title ?? ''} vtName={open ? 'set-card' : undefined}>
   {#if entry}
     <StartPanel {entry} withKey active={open} onstart={() => (open = false)}>
       {#snippet extra()}

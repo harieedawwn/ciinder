@@ -153,6 +153,7 @@
     display: block; height: 100%; background: var(--mark-strong); border-radius: 2px;
     transform-origin: left center; transition: transform var(--t-large) var(--ease-out);
   }
+  .play :global(.rich img) { width: auto; max-height: 340px; object-fit: contain; }
   .head { display: flex; align-items: center; gap: 12px; min-height: 44px; }
   h1 { flex: 1; min-width: 0; font-size: var(--fs-md); font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .head :global(.quiet) { margin-right: -8px; color: var(--muted); }

@@ -7,6 +7,7 @@
   import { applySettings, motionReduced } from '../../state/settings.svelte'
   import Toast from '../../ui/Toast.svelte'
   import Play from '../Play/Play.svelte'
+  import Read from '../Read/Read.svelte'
   import Result from '../Result/Result.svelte'
   import SettingsSheet from '../Settings/SettingsSheet.svelte'
   import TopBar from '../TopBar.svelte'
@@ -36,6 +37,8 @@
   <main in:fade={{ duration: viewTransitions || motionReduced() ? 0 : 220 }}>
     {#if router.route.name === 'play' || router.route.name === 'review'}
       <Play {id} review={router.route.name === 'review'} />
+    {:else if router.route.name === 'read'}
+      <Read id={router.route.id} section={router.route.section} />
     {:else if router.route.name === 'result'}
       <Result {id} />
     {:else}

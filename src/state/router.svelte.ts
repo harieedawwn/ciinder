@@ -10,16 +10,18 @@ export type Route =
   | { name: 'result'; id: string }
   | { name: 'review'; id: string }
   | { name: 'key'; id: string }
+  | { name: 'read'; id: string; section?: number }
   | { name: 'guide' }
   | { name: 'shared'; payload: string }
 
 export function parseHash(hash: string): Route {
   const h = hash.replace(/^#/, '')
   if (h.startsWith('s=') || h.startsWith('k=')) return { name: 'shared', payload: h.slice(2) }
-  const [, a = '', b = ''] = h.split('/')
+  const [, a = '', b = '', c = ''] = h.split('/')
   const id = decodeURIComponent(b)
   if (a === 'new') return { name: 'new' }
   if (a === 'guide') return { name: 'guide' }
+  if (a === 'read' && id) return { name: 'read', id, section: /^\d+$/.test(c) ? Number(c) : undefined }
   if ((a === 'edit' || a === 'play' || a === 'result' || a === 'review' || a === 'key') && id) return { name: a, id }
   return { name: 'home' }
 }

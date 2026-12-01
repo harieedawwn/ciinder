@@ -4,7 +4,7 @@
   import { play } from '../lib/sound'
   import Button from './Button.svelte'
 
-  let { open = $bindable(false), title, vtName, children }: { open?: boolean; title: string; vtName?: string; children: Snippet } = $props()
+  let { open = $bindable(false), title, vtName, wide = false, children }: { open?: boolean; title: string; vtName?: string; wide?: boolean; children: Snippet } = $props()
 
   let dialog: HTMLDialogElement
   let panel: HTMLDivElement
@@ -76,6 +76,7 @@
     class="panel"
     class:dragging
     class:pull-in={shown && !morphed}
+    class:wide
     style:view-transition-name={vtName}
     style:transform={dragY ? `translate3d(0, ${dragY}px, 0)` : undefined}
   >
@@ -136,4 +137,5 @@
     header { padding-top: 12px; touch-action: auto; }
     .handle { display: none; }
   }
+  @media (min-width: 900px) { .panel.wide { width: min(960px, calc(100% - 48px)); } }
 </style>
