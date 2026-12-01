@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-01T13:11Z
 Needs: P20, P21
 Touches: any (fixes only)
 Model: Sonnet 5.5 · high — verify pass against the specs; finding edge cases is the job
