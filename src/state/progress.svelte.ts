@@ -1,6 +1,7 @@
 // Per-set progress in IndexedDB (`prog:<id>`): the running attempt (resume), last finished attempt, history, per-item results.
 import { get, set } from 'idb-keyval'
 import type { Answer, Mastery } from '../core/grade'
+import { epochDay, indexEntry, recordScores, type SrsIndexEntry, type SrsMap } from '../core/srs'
 
 export type Mode = 'practice' | 'test'
 
@@ -19,6 +20,8 @@ export interface Attempt {
   endsAt?: number
   finishedAt?: number
   percent?: number
+  /** Ôn câu cần ôn: only items due for spaced review. */
+  due?: boolean
   /** Only the wrong items of a previous attempt. */
   retry?: boolean
   /** Học tự luận: essay + flash only. */
@@ -42,11 +45,13 @@ export interface Progress {
   results: Record<string, number>
   /** Flash card self-ratings by item id. */
   mastery: Record<string, Mastery>
+  /** Leitner state per item id (docs/spec/modes.md §3). */
+  srs: SrsMap
 }
 
 const HISTORY_MAX = 30
 const key = (setId: string) => `prog:${setId}`
-const empty = (): Progress => ({ current: null, last: null, history: [], results: {}, mastery: {} })
+const empty = (): Progress => ({ current: null, last: null, history: [], results: {}, mastery: {}, srs: {} })
 
 export const progress = $state({ setId: '', data: empty() })
 
@@ -104,6 +109,28 @@ export function finishAttempt(scores: Record<string, number>, percent: number): 
   progress.data.history = [{ at: done.finishedAt!, mode: done.mode, percent, count: done.order.length }, ...progress.data.history].slice(0, HISTORY_MAX)
   flush()
   return done
+}
+
+const INDEX_KEY = 'srs:index'
+
+/** Spaced-review summary per set, read by Home without loading progress or parsing sets. */
+export async function loadSrsIndex(): Promise<Record<string, SrsIndexEntry>> {
+  try {
+    return (await get<Record<string, SrsIndexEntry>>(INDEX_KEY)) ?? {}
+  } catch {
+    return {}
+  }
+}
+
+/** Feeds graded answers (item id → 0..1) into the Leitner boxes and refreshes the Home index. `known` = current item ids. */
+export function recordSrs(scores: Record<string, number>, known: ReadonlySet<string>, now = Date.now()): void {
+  const today = epochDay(now)
+  progress.data.srs = recordScores(progress.data.srs, scores, today)
+  const id = progress.setId
+  const entry = indexEntry(progress.data.srs, today, known)
+  void loadSrsIndex()
+    .then((idx) => set(INDEX_KEY, { ...idx, [id]: entry }))
+    .catch(() => {})
 }
 
 if (typeof window !== 'undefined') {

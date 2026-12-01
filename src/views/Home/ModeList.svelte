@@ -1,11 +1,11 @@
 <script lang="ts">
   // "Chọn cách học": radio list from the mode registry.
-  import type { StudyMode } from '../../modes/registry'
+  import { modeHint, type ModeInfo, type StudyMode } from '../../modes/registry'
   import { play } from '../../lib/sound'
   import Icon from '../../ui/Icon.svelte'
   import Mark from '../../ui/Mark.svelte'
 
-  let { modes, value = $bindable() }: { modes: StudyMode[]; value: string } = $props()
+  let { modes, info, value = $bindable() }: { modes: StudyMode[]; info: ModeInfo; value: string } = $props()
 </script>
 
 <div class="list" role="radiogroup" aria-label="Chọn cách học">
@@ -15,7 +15,7 @@
       <Icon name={m.icon} />
       <span class="txt">
         <span class="label"><Mark {on}>{m.label}</Mark></span>
-        <span class="hint">{m.hint}</span>
+        <span class="hint">{modeHint(m, info)}</span>
       </span>
       <span class="dot" aria-hidden="true"></span>
     </button>

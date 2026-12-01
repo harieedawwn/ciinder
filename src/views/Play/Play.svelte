@@ -1,6 +1,8 @@
 <script lang="ts">
   import { buildOrder, studyOrder } from '../../core/attempt'
+  import { isMindCard, withMindCards } from '../../core/mindcards'
   import { parse } from '../../core/parse'
+  import { dueIds, epochDay } from '../../core/srs'
   import { PLAYABLE } from '../../play/registry'
   import { hasMath, loadRender } from '../../render/rich.svelte'
   import { getSet, isTemp } from '../../state/library.svelte'
@@ -32,39 +34,51 @@
   async function load(setId: string, isReview: boolean) {
     const rec = await getSet(setId).catch(() => undefined)
     if (!rec) return void (problem = 'missing')
-    const { set } = parse(rec.source)
+    const base = parse(rec.source).set
+    let set = base
     // Render chunks (markdown, and KaTeX when needed) load while progress is read, so cards never show raw text.
     const render = loadRender(hasMath(rec.source))
     const data = await loadProgress(setId)
     await render
     if (isReview) {
       if (!data.last) return go(`/result/${setId}`)
+      if (data.last.order.some(isMindCard)) set = withMindCards(base)
       data.last.pos = 0
       player = new Player(setId, set, data.last, true)
       return
     }
     let attempt: Attempt | null = data.current
-    if (attempt && !startOptions.fresh && new Player(setId, set, attempt, false).items.length) {
-      player = new Player(setId, set, attempt, false)
-      return
+    if (attempt && !startOptions.fresh) {
+      if (attempt.order.some(isMindCard)) set = withMindCards(base)
+      if (new Player(setId, set, attempt, false).items.length) {
+        player = new Player(setId, set, attempt, false)
+        return
+      }
     }
     const fresh = startOptions.fresh
     const only = startOptions.only ?? startOptions.pick ?? undefined
     const retry = !!startOptions.only
     const fixedOptions = fresh && !startOptions.mixOptions
     const study = fresh && startOptions.study
+    const due = fresh && startOptions.due
+    const mind = startOptions.mind
     startOptions.fresh = false
     startOptions.only = null
     startOptions.pick = null
     startOptions.study = false
+    startOptions.due = false
+    set = (study && mind) || due ? withMindCards(base) : base
     const seed = (Math.random() * 2 ** 32) >>> 0
-    const order = study
+    const playable = new Set(set.items.filter((it) => PLAYABLE.has(it.kind)).map((it) => it.id))
+    const order = due
+      ? dueIds(data.srs, epochDay(Date.now()), playable)
+      : study
       ? studyOrder(set, data.mastery)
       : buildOrder(set, { shuffle: fresh ? startOptions.shuffle : set.meta.shuffle, seed, kinds: PLAYABLE, only })
     if (!order.length) return void (problem = 'empty')
-    const mode = study ? 'practice' : fresh ? startOptions.mode : set.meta.mode
+    const mode = study || due ? 'practice' : fresh ? startOptions.mode : set.meta.mode
     const endsAt = mode === 'test' && set.meta.time ? Date.now() + set.meta.time * 60_000 : undefined
-    attempt = startAttempt({ mode, seed, order, endsAt, retry, study, fixedOptions })
+    attempt = startAttempt({ mode, seed, order, endsAt, retry, study, due, fixedOptions })
     player = new Player(setId, set, attempt, false)
   }
 

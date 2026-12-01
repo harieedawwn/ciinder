@@ -2,7 +2,7 @@
 import { makeIssue, type Issue, type IssueCode } from './issues'
 import { delimited, maskMath } from './mathspan'
 import { normText, parseNumber } from './normalize'
-import type { Choice, ClozeSegment, Group, Item, Kind, Pair } from './types'
+import type { Choice, ClozeSegment, Group, Item, Kind, Pair, SpotPart, SpotSegment } from './types'
 
 export interface Line {
   /** 1-based line number in the original text. */
@@ -16,6 +16,7 @@ export interface Attrs {
   tol?: number
   loose?: boolean
   bank?: boolean
+  multi?: boolean
 }
 
 /** Item fields assigned later by the document parser. */
@@ -246,6 +247,12 @@ export function parseBlock(kind: Kind, attrs: Attrs, header: number, lines: Line
       if (groups.length < 2 || groups.some((g) => !g.items.length)) add('E_GROUPS')
       return { ...base, kind, groups }
     }
+    case 'spot': {
+      const { segments, parts, lines: ruled } = spotParts(w.prompt)
+      const nWrong = segments.filter((s) => s.wrong).length
+      if (w.prompt && (segments.length < 2 || !nWrong)) add('E_SPOT_SEGMENTS')
+      return { ...base, kind, segments, parts, lines: ruled, multi: !!attrs.multi || nWrong > 1 }
+    }
     case 'essay':
     case 'flash': {
       if (!w.sep || !w.answer) add('E_SEPARATOR')
@@ -267,4 +274,30 @@ export function clozeSegments(text: string): ClozeSegment[] {
   }
   if (at < text.length) out.push({ t: 'text', text: text.slice(at) })
   return out
+}
+
+/** Splits a spot prompt into text and `{segment}` / `{!wrong => fix}` parts. Braces inside math are plain text. */
+export function spotParts(text: string): { segments: SpotSegment[]; parts: SpotPart[]; lines: boolean } {
+  const segments: SpotSegment[] = []
+  const parts: SpotPart[] = []
+  let at = 0
+  let ruled = true
+  for (const m of delimited(text, '{', '}')) {
+    let inner = m.inner.trim()
+    const wrong = inner.startsWith('!')
+    if (wrong) inner = inner.slice(1).trim()
+    const arrow = maskMath(inner).indexOf('=>')
+    const seg: SpotSegment = { text: (arrow < 0 ? inner : inner.slice(0, arrow)).trim(), wrong }
+    if (wrong && arrow >= 0 && inner.slice(arrow + 2).trim()) seg.fix = inner.slice(arrow + 2).trim()
+    if (!seg.text) continue
+    const before = text.slice(at, m.index)
+    const after = text.slice(m.end).split('\n', 1)[0]
+    if (!/(^|\n)[ \t]*$/.test(before) || after.trim()) ruled = false
+    if (before) parts.push({ t: 'text', text: before })
+    parts.push({ t: 'seg', index: segments.length })
+    segments.push(seg)
+    at = m.end
+  }
+  if (at < text.length) parts.push({ t: 'text', text: text.slice(at) })
+  return { segments, parts, lines: ruled && segments.length > 0 }
 }

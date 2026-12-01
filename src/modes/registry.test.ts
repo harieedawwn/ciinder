@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { availableModes } from './registry'
+import { availableModes, modeHint, MODES } from './registry'
 
 describe('mode registry', () => {
   it('hides unavailable modes', () => {
     expect(availableModes({ scored: 0, study: 0 }).map((m) => m.id)).toEqual(['read'])
     expect(availableModes({ scored: 5, study: 0 }).map((m) => m.id)).toEqual(['practice', 'test', 'read'])
     expect(availableModes({ scored: 5, study: 2 }).map((m) => m.id)).toEqual(['practice', 'test', 'cards', 'read'])
+    expect(availableModes({ scored: 5, study: 0, due: 3 }).map((m) => m.id)).toEqual(['practice', 'test', 'review', 'read'])
+    expect(availableModes({ scored: 0, study: 0, mind: 4 }).map((m) => m.id)).toEqual(['cards', 'read'])
+  })
+
+  it('review hint shows the due count', () => {
+    const m = MODES.find((x) => x.id === 'review')!
+    expect(modeHint(m, { scored: 5, study: 0, due: 8 })).toBe('8 câu đến hạn')
   })
 })

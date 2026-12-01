@@ -18,7 +18,7 @@ meta     := "@" key ":" value                (only before first section/block; u
 section  := "## " text                       (closes current block)
 block    := header line*                     (until next header | section | EOF)
 header   := "---" " "? type (" " attr)*      (case-insensitive; "---" alone on a line = markdown hr inside content, NOT a header)
-attr     := key "=" value | flag             (shuffle=no, points=2, tol=0.01, loose, bank)
+attr     := key "=" value | flag             (shuffle=no, points=2, tol=0.01, loose, bank, multi)
 ```
 Meta keys: `desc subject grade mode(practice|test) time(minutes, number) shuffle(yes|no)`.
 
@@ -32,6 +32,7 @@ Type aliases (normalize to the canonical name; warn `W_ALIAS`):
 | match | noi, pair, pairs |
 | order | sap-xep, sequence, sort |
 | group | phan-loai, category, categorize |
+| spot | tim-loi, tim-loi-sai, error, find-error |
 | essay | tu-luan, recall |
 | flash | the, card, flashcard |
 | note | ngu-canh, context, passage, info |
@@ -48,6 +49,7 @@ Checked in this order. A leading `\` escapes the role (removed, line becomes pla
 | `= ` | accepted answer | short |
 | `[Name]` (whole line) | group header | group |
 | `a :: b` | pair; `:: b` = distractor | match |
+| `{text}` / `{!wrong => fix}` | tappable segment / wrong segment with correction (anywhere in the prompt; braces inside `$…$` are math) | spot |
 | other | prompt content (before first role line) or continuation of previous item (indented ≥2 spaces) | all |
 
 In `essay`/`flash` everything after `>>>` is raw answer markdown (role prefixes are NOT parsed there, except `??`/`!!` at line start).
@@ -88,9 +90,10 @@ Lenient item recognition (warn `W_ITEM_STYLE`):
 | E_MATCH_PAIRS | match < 2 real pairs |
 | E_ORDER_ITEMS | order < 2 items |
 | E_GROUPS | group < 2 groups or a group with 0 items |
+| E_SPOT_SEGMENTS | spot with < 2 segments or no `{!…}` wrong one |
 | E_SEPARATOR | essay/flash without `>>>` or empty answer |
 | E_MATH | unbalanced `$` or `{}` inside math (best effort) |
-Warnings: W_NO_EXPLAIN (only counted, shown as one summary line), W_DUP_OPTION, W_ALL_CORRECT, W_MCQ_MANY_OPTIONS (>6), W_ESSAY_NO_KEYWORD, W_UNKNOWN_META, W_UNKNOWN_ATTR + the lenient ones above.
+Warnings: W_DUP_TITLE (a later `# title` / `@meta` run right before a block or `## ` section — a pasted continuation repeating the head — is dropped), W_NO_EXPLAIN (only counted, shown as one summary line), W_DUP_OPTION, W_ALL_CORRECT, W_MCQ_MANY_OPTIONS (>6), W_ESSAY_NO_KEYWORD, W_UNKNOWN_META, W_UNKNOWN_ATTR + the lenient ones above.
 
 Each issue: `{ code, line, message_vi, fix_vi }` (line = 1-based in ORIGINAL text).
 `issuesReport(issues, source)` builds the text the user copies back to their AI:
@@ -102,7 +105,7 @@ ciinder không đọc được một số chỗ trong bộ câu hỏi. Hãy sử
 
 ## 6. Model (src/core/types.ts) — sketch, refine in code
 ```ts
-type Kind = 'mcq'|'tf'|'short'|'cloze'|'match'|'order'|'group'|'essay'|'flash'|'note'
+type Kind = 'mcq'|'tf'|'short'|'cloze'|'match'|'order'|'group'|'spot'|'essay'|'flash'|'note'
 interface QuizSet { v: 1; title: string; meta: Meta; sections: Section[]; items: Item[]; source: string }
 interface Meta { desc?: string; subject?: string; grade?: string; mode: 'practice'|'test'; time?: number; shuffle: boolean }
 interface Section { id: string; title: string; firstItem: number }
@@ -112,6 +115,7 @@ interface ItemBase { id: string; kind: Kind; prompt: string; explain?: string; h
 // short: answers string[], numeric: boolean, tol?: number, loose
 // cloze: text with blanks {answers[]}[] (parsed into segments), bank, distractors[], loose
 // match: pairs {left,right}[], distractors[], shuffle
+// spot: segments {text, wrong, fix?}[], parts (text | segment slot)[], lines (one segment per line), multi
 // order: items[]; group: groups {name, items[]}[]
 // essay: answer (markdown with [[kw]]), keywords string[]; flash: back; note: body
 ```
@@ -122,6 +126,7 @@ interface ItemBase { id: string; kind: Kind; prompt: string; explain?: string; h
 - tf: per statement. If exactly 4 statements use the THPT ladder 0/1/2/3/4 correct → 0, 0.1, 0.25, 0.5, 1. Otherwise fraction.
 - short: numeric if every answer parses as number (`,` or `.` decimal, allow spaces/thousand dots carefully): |x − a| ≤ tol (default 1e-9). Text: compare normalized (trim, collapse spaces, lowercase, strip trailing punctuation; `loose` also removes diacritics incl. đ→d).
 - cloze: fraction of blanks correct (same text rules). match/group: fraction of correct placements. order: fraction of items in correct position.
+- spot: single = 1 if exactly the wrong segment is tapped, else 0; multi (attr `multi` or > 1 wrong segment) scores like mcq multi.
 - essay/flash: not scored; self-rating `again | partial | known` stored as mastery.
 Set score = Σ(score·points) / Σ(points) over scored items, shown as %, and also on a 10-point scale.
 
@@ -131,3 +136,7 @@ Set score = Σ(score·points) / Σ(points) over scored items, shown as %, and al
 - Decode from ANY href: regex `/[#&?]s=A([A-Za-z0-9_-]+)/` on the full `location.href`, payload ends at the first char outside the alphabet. This survives Zalo/Facebook appending `?zarsrc=..&utm_source=..` or `fbclid` after the hash or before it.
 - On decode failure show "Liên kết bị thiếu hoặc hỏng" with option to go home; never crash.
 - Length > 12000 chars → share UI recommends the HTML file instead (link still offered).
+
+## 9. Spaced review, multi-part paste (P19)
+- Spaced review (`src/core/srs.ts`, docs/spec/modes.md §3): Leitner boxes per item id stored in `prog:<id>.srs`; summary in `srs:index`. Item key = item `id` (hash of kind + prompt + first item), so editing one item resets only that one. Mind-map cards (`mc-…` ids) are virtual flash items from `Label: detail` nodes; they join `cards` and review but are never written into the source.
+- Multi-part paste: the editor appends a pasted continuation after a blank line (fence wrapper and chatter removed by `cleanPart`); repeated `# title`/`@meta` before its first block are dropped with `W_DUP_TITLE`; a part starting with `--- ` continues the current section.

@@ -20,6 +20,7 @@ const ALIASES: Record<string, Kind> = {
   noi: 'match', pair: 'match', pairs: 'match',
   'sap-xep': 'order', sequence: 'order', sort: 'order',
   'phan-loai': 'group', category: 'group', categorize: 'group',
+  'tim-loi': 'spot', 'tim-loi-sai': 'spot', error: 'spot', 'find-error': 'spot',
   'tu-luan': 'essay', recall: 'essay',
   the: 'flash', card: 'flash', flashcard: 'flash',
   'ngu-canh': 'note', context: 'note', passage: 'note', info: 'note',
@@ -75,6 +76,43 @@ function preprocess(source: string, issues: Issue[]): Line[] {
   return lines.filter((l) => !l.text.trimStart().startsWith('//'))
 }
 
+/** Text of a pasted continuation: fence wrapper and chatter before the first title/header removed. */
+export function cleanPart(text: string): string {
+  return preprocess(text, []).map((l) => l.text).join('\n')
+}
+
+/**
+ * A later part of a multi-part paste may repeat the `# title` / `@meta` lines right before its first block or section.
+ * Those runs are dropped (W_DUP_TITLE) so they never leak into the previous question.
+ */
+function dropRepeatedHeads(lines: Line[], issues: Issue[]): Line[] {
+  const texts = lines.map((l) => l.text)
+  const drop = new Set<number>()
+  let seen = false
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].text
+    if (openerAt(t)) {
+      i = Math.max(i, closerIndex(texts, i))
+      continue
+    }
+    if (HEADER.test(t)) seen = true
+    else if (seen && (TITLE.test(t) || META.test(t))) {
+      let k = i
+      const run: number[] = []
+      while (k < lines.length && (!lines[k].text.trim() || TITLE.test(lines[k].text) || META.test(lines[k].text))) {
+        if (lines[k].text.trim()) run.push(k)
+        k++
+      }
+      if (k < lines.length && (HEADER.test(lines[k].text) || SECTION.test(lines[k].text))) {
+        run.forEach((r) => drop.add(r))
+        issues.push(makeIssue('W_DUP_TITLE', lines[i].n))
+      }
+      i = k - 1
+    }
+  }
+  return drop.size ? lines.filter((_, i) => !drop.has(i)) : lines
+}
+
 function parseAttrs(kind: Kind, raw: string, line: number, issues: Issue[]): Attrs {
   const attrs: Attrs = {}
   const scored = SCORED_KINDS.includes(kind)
@@ -89,6 +127,7 @@ function parseAttrs(kind: Kind, raw: string, line: number, issues: Issue[]): Att
     else if (k === 'tol' && kind === 'short' && num !== null && num >= 0) attrs.tol = num
     else if (k === 'loose' && v === undefined && (kind === 'short' || kind === 'cloze')) attrs.loose = true
     else if (k === 'bank' && v === undefined && kind === 'cloze') attrs.bank = true
+    else if (k === 'multi' && v === undefined && kind === 'spot') attrs.multi = true
     else ok = false
     if (!ok) issues.push(makeIssue('W_UNKNOWN_ATTR', line, `(${tok})`))
   }
@@ -120,6 +159,7 @@ function firstOf(it: BlockItem): string {
     case 'match': return it.pairs[0]?.left ?? ''
     case 'order': return it.items[0] ?? ''
     case 'group': return it.groups[0]?.name ?? ''
+    case 'spot': return it.segments[0]?.text ?? ''
     case 'essay': return it.answer.slice(0, 80)
     case 'flash': return it.back.slice(0, 80)
     default: return ''
@@ -128,7 +168,7 @@ function firstOf(it: BlockItem): string {
 
 export function parse(source: string): ParseResult {
   const issues: Issue[] = []
-  const lines = preprocess(source, issues)
+  const lines = dropRepeatedHeads(preprocess(source, issues), issues)
   const meta: Meta = { mode: 'practice', shuffle: false }
   const sections: Section[] = []
   const items: Item[] = []

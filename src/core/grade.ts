@@ -1,6 +1,6 @@
 // Scoring (docs/FORMAT.md §7). Pure functions; every score is in 0..1.
 import { matchesAnswer } from './normalize'
-import { isScored, type Item, type McqItem, type TfItem } from './types'
+import { isScored, type Item, type McqItem, type SpotItem, type TfItem } from './types'
 
 /** A learner's response, keyed by kind. Indices refer to the item's original (unshuffled) order. */
 export type Answer =
@@ -14,6 +14,8 @@ export type Answer =
   | { kind: 'order'; sequence: number[] }
   /** placements[g][i] = group index chosen for item i of group g, or null. */
   | { kind: 'group'; placements: (number | null)[][] }
+  /** Indices of the segments the learner tapped. */
+  | { kind: 'spot'; picks: number[] }
   /** Self-rating of a flash card or essay; not scored. */
   | { kind: 'flash'; rating: Mastery }
   | { kind: 'essay'; rating: Mastery }
@@ -36,6 +38,15 @@ export function gradeMcq(item: McqItem, picks: number[]): number {
 export function gradeTf(item: TfItem, marks: (boolean | null)[]): number {
   const right = item.statements.filter((s, i) => marks[i] === s.correct).length
   return item.statements.length === 4 ? TF_LADDER[right] : fraction(right, item.statements.length)
+}
+
+export function gradeSpot(item: SpotItem, picks: number[]): number {
+  const chosen = new Set(picks)
+  const wrong = item.segments.filter((s) => s.wrong).length
+  if (!item.multi) return chosen.size === 1 && item.segments[picks[0]]?.wrong ? 1 : 0
+  let score = 0
+  for (const i of chosen) score += item.segments[i]?.wrong ? 1 : -1
+  return Math.max(0, score / wrong)
 }
 
 /** Score of one item, or null for unscored kinds (essay, flash, note) or a mismatched answer. */
@@ -76,6 +87,8 @@ export function gradeItem(item: Item, answer: Answer): number | null {
       )
       return fraction(right, total)
     }
+    case 'spot':
+      return gradeSpot(item as SpotItem, answer.picks)
     case 'flash':
     case 'essay':
       return null

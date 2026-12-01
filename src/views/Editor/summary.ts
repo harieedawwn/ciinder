@@ -9,6 +9,7 @@ export const KIND_NAME: Record<Kind, string> = {
   match: 'Nối cột',
   order: 'Sắp xếp',
   group: 'Phân loại',
+  spot: 'Tìm lỗi sai',
   essay: 'Tự luận',
   flash: 'Thẻ ghi nhớ',
   note: 'Ngữ cảnh',
@@ -41,6 +42,8 @@ export function rows(item: Item): Row[] {
       return item.items.map((t, i) => ({ text: `${i + 1}. ${clip(flat(t))}` }))
     case 'group':
       return item.groups.map((g) => ({ text: `${g.name}: ${clip(g.items.join(', '))}` }))
+    case 'spot':
+      return item.segments.map((s) => ({ text: clip(flat(s.wrong && s.fix ? `${s.text} → ${s.fix}` : s.text), 100), good: s.wrong }))
     case 'essay':
       return [{ text: clip(flat(item.answer), 200) }]
     case 'flash':
@@ -56,4 +59,10 @@ export function countByKind(items: Item[]): { kind: Kind; n: number }[] {
   return [...m].map(([kind, n]) => ({ kind, n }))
 }
 
-export const promptText = (item: Item): string => clip(flat(item.kind === 'cloze' ? item.prompt.replace(/\{\{([^}|]*)[^}]*\}\}/g, '___') : item.prompt), 220)
+export const promptText = (item: Item): string =>
+  clip(flat(item.kind === 'cloze' ? item.prompt.replace(/\{\{([^}|]*)[^}]*\}\}/g, '___') : item.kind === 'spot' ? spotPlain(item) : item.prompt), 220)
+
+/** Spot prompt with `{…}` braces and `!`/`=>` markup removed. */
+function spotPlain(item: Extract<Item, { kind: 'spot' }>): string {
+  return item.parts.map((p) => (p.t === 'text' ? p.text : item.segments[p.index].text)).join('')
+}

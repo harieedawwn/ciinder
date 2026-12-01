@@ -7,7 +7,7 @@
 
   const COLOR: Record<Kind, string> = {
     mcq: 'var(--ink)', tf: 'color-mix(in srgb, var(--ink) 70%, transparent)', short: 'color-mix(in srgb, var(--ink) 45%, transparent)',
-    cloze: 'color-mix(in srgb, var(--ink) 45%, transparent)', match: 'var(--accent)', order: 'var(--accent)', group: 'var(--accent)',
+    cloze: 'color-mix(in srgb, var(--ink) 45%, transparent)', match: 'var(--accent)', order: 'var(--accent)', group: 'var(--accent)', spot: 'var(--accent)',
     essay: 'var(--mark-strong)', flash: 'var(--mark-strong)', note: 'transparent',
   }
   const ticks = $derived(kinds.filter((k) => k !== 'note'))

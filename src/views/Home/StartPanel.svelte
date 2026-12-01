@@ -2,7 +2,9 @@
   // Mode choice + start/resume buttons for one set; used by the library sheet and the standalone player.
   import type { Snippet } from 'svelte'
   import { kindCounts, sectionCounts, selectItems, STUDY_KINDS } from '../../core/attempt'
-  import { availableModes, MODES } from '../../modes/registry'
+  import { dueIds, epochDay, REVIEW_MAX } from '../../core/srs'
+  import { mindCards } from '../../core/mindcards'
+  import { availableModes, type ModeInfo } from '../../modes/registry'
   import type { QuizSet } from '../../core/types'
   import { PLAYABLE } from '../../play/registry'
   import { parse } from '../../core/parse'
@@ -13,6 +15,7 @@
   import { startOptions } from '../../state/session.svelte'
   import Button from '../../ui/Button.svelte'
   import Fingerprint from '../../ui/Fingerprint.svelte'
+  import Switch from '../../ui/Switch.svelte'
   import ContentList from './ContentList.svelte'
   import ModeList from './ModeList.svelte'
   import StartOptions from './StartOptions.svelte'
@@ -25,6 +28,11 @@
   let loaded = $state<string | null>(null)
   /** Essay + flash items (Học tự luận). */
   let studyCount = $state(0)
+  /** Cards from mind-map nodes, and the "Thẻ từ sơ đồ" switch (on by default when the set has no flash card). */
+  let mindCount = $state(0)
+  let mindOn = $state(true)
+  /** Items due for spaced review. */
+  let dueCount = $state(0)
   /** Position of an unfinished attempt ("Tiếp tục"), e.g. "5/20". */
   let resume = $state('')
   let print = $state<Print | null>(null)
@@ -37,11 +45,13 @@
   const sections = $derived(quiz ? sectionCounts(quiz, PLAYABLE) : [])
   const pool = $derived(quiz ? selectItems(quiz, { ...opt, count: 0 }, PLAYABLE).length : 0)
   const picked = $derived(quiz ? selectItems(quiz, opt, PLAYABLE) : [])
-  const modes = $derived(availableModes({ scored: quiz ? quiz.items.filter((it) => PLAYABLE.has(it.kind)).length : entry.count, study: studyCount }))
+  const info = $derived<ModeInfo>({ scored: quiz ? quiz.items.filter((it) => PLAYABLE.has(it.kind)).length : entry.count, study: studyCount, mind: mindCount, due: dueCount })
+  const modes = $derived(availableModes(info))
+  const mindUsed = $derived(mindCount > 0 && (mindOn || studyCount === 0))
   const mode = $derived(modes.find((m) => m.id === sel) ?? modes[0])
   /** Sections for the "Nội dung" list: every section with at least one question. */
   const toc = $derived(quiz ? quiz.sections.map((s, index) => ({ index, title: s.title, n: quiz!.items.filter((it) => it.sectionId === s.id && it.kind !== 'note').length })).filter((s) => s.n > 0) : [])
-  const summary = $derived(!mode ? '' : mode.run.kind === 'route' ? mode.label : mode.id === 'cards' ? `${studyCount} thẻ · ${mode.label}` : `${picked.length} câu · ${mode.label}`)
+  const summary = $derived(!mode ? '' : mode.run.kind === 'route' ? mode.label : mode.id === 'cards' ? `${studyCount + (mindUsed ? mindCount : 0)} thẻ · ${mode.label}` : mode.id === 'review' ? `${Math.min(dueCount, REVIEW_MAX)} câu · ${mode.label}` : `${picked.length} câu · ${mode.label}`)
   const filtered = $derived(opt.kinds.length > 0 || opt.sections.length > 0 || (opt.count > 0 && opt.count < pool))
 
   $effect(() => {
@@ -62,6 +72,8 @@
       const set = parse(rec.source).set
       const { meta, items } = set
       studyCount = items.filter((it) => STUDY_KINDS.has(it.kind)).length
+      mindCount = mindCards(set).length
+      mindOn = !items.some((it) => it.kind === 'flash')
       const saved = loadPrefs(id)
       const kindIds = new Set(kindCounts(set, PLAYABLE).map((k) => k.kind))
       const sectionIds = new Set(sectionCounts(set, PLAYABLE).map((s) => s.id))
@@ -80,6 +92,16 @@
     })
   })
 
+  $effect(() => {
+    const q = quiz
+    const id = entry.id
+    if (!q || !active) return
+    const known = new Set([...q.items.filter((it) => PLAYABLE.has(it.kind)).map((it) => it.id), ...mindCards(q).map((c) => c.id)])
+    void loadProgress(id).then((p) => {
+      if (entry.id === id) dueCount = dueIds(p.srs, epochDay(Date.now()), known, 999).length
+    })
+  })
+
   function start(fresh: boolean) {
     const run = mode.run
     if (run.kind === 'route') {
@@ -88,14 +110,17 @@
       return
     }
     const study = !!run.study
-    if (!study) opt.mode = run.mode
+    const due = !!run.due
+    if (!study && !due) opt.mode = run.mode
     startOptions.fresh = fresh
     startOptions.only = null
     startOptions.study = study
+    startOptions.due = due
+    startOptions.mind = mindUsed
     startOptions.mode = opt.mode
     startOptions.shuffle = opt.shuffle
     startOptions.mixOptions = opt.mixOptions
-    startOptions.pick = fresh && !study && filtered ? picked : null
+    startOptions.pick = fresh && !study && !due && filtered ? picked : null
     if (fresh) opt.seed = newSeed()
     void touchSet(entry.id, { openedAt: Date.now() })
     onstart?.()
@@ -113,7 +138,8 @@
   </div>
   <div class="modes">
     <h3>Chọn cách học</h3>
-    <ModeList {modes} bind:value={sel} />
+    <ModeList {modes} {info} bind:value={sel} />
+    {#if mode?.id === 'cards' && mindCount > 0 && studyCount > 0}<div class="mind"><Switch bind:checked={mindOn} label="Thẻ từ sơ đồ" /></div>{/if}
   </div>
   {#if quiz && mode?.options}
     <div class="opts">
@@ -140,6 +166,7 @@
 <style>
   .panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
   .panel > * { min-width: 0; }
+  .mind { margin-top: 10px; }
   h3 { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); margin-bottom: 8px; }
   .head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-sm); color: var(--muted); }

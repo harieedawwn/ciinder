@@ -1,6 +1,7 @@
 <script lang="ts">
   import Rich from '../../render/Rich.svelte'
   import { sectionScores } from '../../core/attempt'
+  import { isMindCard, withMindCards } from '../../core/mindcards'
   import { parse } from '../../core/parse'
   import { isScored, type QuizSet } from '../../core/types'
   import { getSet } from '../../state/library.svelte'
@@ -25,7 +26,8 @@
       const rec = await getSet(id).catch(() => undefined)
       const data = rec ? await loadProgress(id) : null
       if (!rec || !data?.last) return void (missing = true)
-      quiz = parse(rec.source).set
+      const base = parse(rec.source).set
+      quiz = data.last.order.some(isMindCard) ? withMindCards(base) : base
       attempt = data.last
     })()
   })

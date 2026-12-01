@@ -1,10 +1,10 @@
 // Data model for a parsed ciinder set (docs/FORMAT.md §6).
 
-export const KINDS = ['mcq', 'tf', 'short', 'cloze', 'match', 'order', 'group', 'essay', 'flash', 'note'] as const
+export const KINDS = ['mcq', 'tf', 'short', 'cloze', 'match', 'order', 'group', 'spot', 'essay', 'flash', 'note'] as const
 export type Kind = (typeof KINDS)[number]
 
 /** Kinds that produce a score (essay/flash are self-rated, note is context). */
-export const SCORED_KINDS: readonly Kind[] = ['mcq', 'tf', 'short', 'cloze', 'match', 'order', 'group']
+export const SCORED_KINDS: readonly Kind[] = ['mcq', 'tf', 'short', 'cloze', 'match', 'order', 'group', 'spot']
 
 export interface Meta {
   desc?: string
@@ -101,6 +101,26 @@ export interface GroupItem extends ItemBase {
   groups: Group[]
 }
 
+export interface SpotSegment {
+  text: string
+  wrong: boolean
+  /** Correction shown after answering (`{!bad => good}`). */
+  fix?: string
+}
+
+/** Text between segments is `text`; the tappable parts are `seg`. */
+export type SpotPart = { t: 'text'; text: string } | { t: 'seg'; index: number }
+
+export interface SpotItem extends ItemBase {
+  kind: 'spot'
+  segments: SpotSegment[]
+  /** Prompt split into text and segment slots, in reading order. */
+  parts: SpotPart[]
+  /** Every segment sits alone on its line: drawn as ruled rows. */
+  lines: boolean
+  multi: boolean
+}
+
 export interface EssayItem extends ItemBase {
   kind: 'essay'
   /** Markdown with [[keyword]] marks. */
@@ -125,6 +145,7 @@ export type Item =
   | MatchItem
   | OrderItem
   | GroupItem
+  | SpotItem
   | EssayItem
   | FlashItem
   | NoteItem

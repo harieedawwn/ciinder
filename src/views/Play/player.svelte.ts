@@ -1,12 +1,14 @@
 // Player controller: position, answers, practice checks, finishing. Mutates the attempt held in state/progress.
 import { isAnswered } from '../../core/attempt'
 import { gradeItem, scoreSet, type Answer } from '../../core/grade'
+import { mindCards } from '../../core/mindcards'
+import { masteryScore } from '../../core/srs'
 import { isScored, type Item, type QuizSet } from '../../core/types'
 import type { KindApi } from '../../play/registry'
 import { buzz } from '../../lib/haptics'
 import { play } from '../../lib/sound'
 import { touchSet } from '../../state/library.svelte'
-import { finishAttempt, progress, saveSoon, type Attempt } from '../../state/progress.svelte'
+import { finishAttempt, progress, recordSrs, saveSoon, type Attempt } from '../../state/progress.svelte'
 
 const STREAK_AT = new Set([3, 5, 10])
 
@@ -120,6 +122,19 @@ export class Player {
     }
   }
 
+  /** Spaced review: every item the learner actually answered moves its Leitner box. */
+  private record(scores: Record<string, number>): void {
+    const seen: Record<string, number> = {}
+    for (const it of this.items) {
+      const a = this.attempt.answers[it.id]
+      if (!a) continue
+      if (isScored(it)) seen[it.id] = scores[it.id]
+      else if (a.kind === 'flash' || a.kind === 'essay') seen[it.id] = masteryScore(a.rating)
+    }
+    const known = new Set([...this.set.items.map((it) => it.id), ...mindCards(this.set).map((c) => c.id)])
+    recordSrs(seen, known)
+  }
+
   /** Grade everything, close the attempt. Returns the final percent. */
   finish(): number {
     const scores: Record<string, number> = {}
@@ -129,6 +144,7 @@ export class Player {
       scores[it.id] = this.attempt.scores[it.id] ?? (a ? (gradeItem(it, a) ?? 0) : 0)
     }
     const { ratio, percent } = scoreSet(this.items, scores)
+    if (!this.review) this.record(scores)
     finishAttempt(scores, percent)
     void touchSet(this.setId, { lastScore: ratio, openedAt: Date.now() })
     play(percent >= 90 ? 'achievement' : 'complete')

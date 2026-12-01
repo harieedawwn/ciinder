@@ -4,8 +4,11 @@ import type { Item } from '../../core/types'
 
 export interface KeyRow { text: string; good?: boolean }
 
+const spotLetter = (i: number) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i] ?? String(i + 1)
+
 /** Prompt with cloze blanks drawn as ___ (Đề) or filled with the first accepted answer in bold (Đáp án). */
 export function keyPrompt(item: Item, answers: boolean): string {
+  if (item.kind === 'spot') return item.parts.map((p) => (p.t === 'text' ? p.text : `${item.segments[p.index].text} **[${spotLetter(p.index)}]**`)).join('')
   if (item.kind !== 'cloze') return item.prompt
   return item.segments.map((s) => (s.t === 'text' ? s.text : answers ? `**${s.answers[0] ?? ''}**` : '___')).join('')
 }
@@ -35,6 +38,10 @@ export function keyRows(item: Item, answers: boolean): KeyRow[] {
       return answers
         ? item.groups.map((g) => ({ text: `${g.name}: ${g.items.join(', ')}`, good: true }))
         : [{ text: item.groups.map((g) => g.name).join(' · ') }, ...shuffle(item.groups.flatMap((g) => g.items), 1).map((t) => ({ text: t }))]
+    case 'spot':
+      return answers
+        ? item.segments.flatMap((s, i) => (s.wrong ? [{ text: `${spotLetter(i)}. ${s.text}${s.fix ? ' → ' + s.fix : ''}`, good: true }] : []))
+        : []
     case 'essay':
       return answers ? [{ text: plain(item.answer), good: true }] : []
     case 'flash':

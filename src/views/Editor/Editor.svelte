@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
   import { hasErrors, isError } from '../../core/issues'
-  import { parse } from '../../core/parse'
+  import { cleanPart, parse } from '../../core/parse'
   import { pickFile, readClipboard } from '../../lib/clipboard'
   import { ingestText, openFileInto } from '../../lib/ingest'
   import { getSet, saveSet } from '../../state/library.svelte'
@@ -107,6 +107,18 @@
     }
   }
 
+  async function pasteMore() {
+    const t = await readClipboard()
+    const part = t ? await ingestText(t) : null
+    if (part === null || !part.trim()) {
+      if (!t) toast('Không đọc được bộ nhớ tạm. Hãy nhấn giữ trong ô rồi chọn Dán.')
+      return
+    }
+    source = `${source.replace(/\s+$/, '')}\n\n${cleanPart(part)}\n`
+    tab = 'src'
+    toast('Đã dán nối phần tiếp')
+  }
+
   const openFile = async () => apply(await openFileInto(await pickFile()))
 
   async function drop(e: DragEvent) {
@@ -166,6 +178,7 @@
     <Button variant="quiet" icon="back" onclick={back}>Thư viện</Button>
     <div class="tools">
       <Button icon="paste" onclick={paste}>Dán nội dung</Button>
+      {#if source.trim()}<Button icon="paste" onclick={pasteMore}>Dán phần tiếp</Button>{/if}
       <Button icon="file" onclick={openFile}>Mở tệp</Button>
       <Button variant="primary" icon="check" disabled={!canSave} onclick={save}>Lưu</Button>
     </div>

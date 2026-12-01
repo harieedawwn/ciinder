@@ -2,7 +2,7 @@
 
 export const ISSUE_TEXT = {
   E_NO_BLOCKS: ['Không tìm thấy câu hỏi nào.', 'Mỗi câu hỏi phải bắt đầu bằng dòng "--- dạng", ví dụ "--- mcq".'],
-  E_UNKNOWN_TYPE: ['Dạng câu hỏi không hợp lệ.', 'Dùng một trong các dạng: mcq, tf, short, cloze, match, order, group, essay, flash, note, mindmap.'],
+  E_UNKNOWN_TYPE: ['Dạng câu hỏi không hợp lệ.', 'Dùng một trong các dạng: mcq, tf, short, cloze, match, order, group, spot, essay, flash, note, mindmap.'],
   E_EMPTY_PROMPT: ['Câu hỏi chưa có nội dung.', 'Viết nội dung câu hỏi ngay dưới dòng "---".'],
   E_MCQ_OPTIONS: ['Câu trắc nghiệm cần ít nhất 2 phương án và ít nhất 1 phương án đúng.', 'Thêm dấu + trước phương án đúng, dấu - trước phương án sai.'],
   E_TF_ITEMS: ['Câu đúng/sai cần từ 2 đến 8 mệnh đề.', 'Viết mỗi mệnh đề trên một dòng, bắt đầu bằng + (đúng) hoặc - (sai).'],
@@ -11,6 +11,7 @@ export const ISSUE_TEXT = {
   E_MATCH_PAIRS: ['Câu nối cột cần ít nhất 2 cặp.', 'Viết mỗi cặp trên một dòng dạng "vế trái :: vế phải".'],
   E_ORDER_ITEMS: ['Câu sắp xếp cần ít nhất 2 mục.', 'Liệt kê các mục bằng dòng "- " theo đúng thứ tự.'],
   E_GROUPS: ['Câu phân loại cần ít nhất 2 nhóm, mỗi nhóm có ít nhất 1 mục.', 'Viết tên nhóm dạng [Tên nhóm], các mục là dòng "- " bên dưới.'],
+  E_SPOT_SEGMENTS: ['Câu tìm lỗi cần ít nhất 2 phần để chọn và ít nhất 1 phần sai.', 'Đặt mỗi phần trong { }, phần sai viết {!phần sai => sửa lại}.'],
   E_SEPARATOR: ['Thiếu dòng >>> hoặc phần dưới >>> đang trống.', 'Đặt dòng >>> giữa câu hỏi và bài làm mẫu (hoặc mặt sau của thẻ).'],
   E_MATH: ['Công thức toán chưa cân bằng dấu $ hoặc ngoặc { }.', 'Kiểm tra mỗi công thức mở và đóng bằng $, ngoặc { } đủ cặp.'],
   W_NO_EXPLAIN: ['Một số câu chưa có giải thích.', 'Thêm dòng "?? giải thích" để người học hiểu vì sao.'],
@@ -19,10 +20,11 @@ export const ISSUE_TEXT = {
   W_MCQ_MANY_OPTIONS: ['Câu trắc nghiệm có hơn 6 phương án.', 'Giữ 4–6 phương án.'],
   W_ESSAY_NO_KEYWORD: ['Bài làm mẫu chưa có từ khóa.', 'Bọc các từ khóa quan trọng bằng [[ ]].'],
   W_UNKNOWN_META: ['Dòng @ không hợp lệ.', 'Dùng @desc, @subject, @grade, @mode (practice|test), @time (số phút), @shuffle (yes|no).'],
-  W_UNKNOWN_ATTR: ['Thuộc tính không hợp lệ trên dòng ---.', 'Dùng shuffle=no, points=2, tol=0.01, loose, bank.'],
+  W_UNKNOWN_ATTR: ['Thuộc tính không hợp lệ trên dòng ---.', 'Dùng shuffle=no, points=2, tol=0.01, loose, bank, multi.'],
   W_FENCE_STRIPPED: ['Đã lấy nội dung trong khối code.', ''],
   W_PREAMBLE: ['Đã bỏ qua lời dẫn ở đầu.', ''],
-  W_ALIAS: ['Tên dạng được viết theo cách khác.', 'Dùng tên chuẩn: mcq, tf, short, cloze, match, order, group, essay, flash, note.'],
+  W_DUP_TITLE: ['Tiêu đề hoặc dòng @ bị lặp ở phần dán tiếp.', 'Chỉ giữ tiêu đề và dòng @ ở phần đầu tiên.'],
+  W_ALIAS: ['Tên dạng được viết theo cách khác.', 'Dùng tên chuẩn: mcq, tf, short, cloze, match, order, group, spot, essay, flash, note.'],
   W_ITEM_STYLE: ['Phương án được viết theo cách khác.', 'Dùng + cho phương án đúng, - cho phương án sai, không ghi A, B, C.'],
   W_EMBED_UNCLOSED: ['Khối hình chưa có dòng ::: để đóng.', 'Thêm một dòng chỉ có ::: ngay sau nội dung của khối.'],
   W_EMBED_FENCE: ['Khối hình được viết bằng ``` thay vì :::.', 'Mở bằng "::: tên" và đóng bằng dòng ":::".'],
@@ -49,7 +51,7 @@ export const isError = (i: Issue): boolean => i.code.startsWith('E_')
 export const hasErrors = (issues: Issue[]): boolean => issues.some(isError)
 
 /** Lenient fixes the app already applied; not worth sending back to the AI. */
-const SILENT: IssueCode[] = ['W_EMBED_FENCE', 'W_FENCE_STRIPPED', 'W_PREAMBLE', 'W_ALIAS', 'W_ITEM_STYLE', 'W_NO_EXPLAIN']
+const SILENT: IssueCode[] = ['W_DUP_TITLE', 'W_EMBED_FENCE', 'W_FENCE_STRIPPED', 'W_PREAMBLE', 'W_ALIAS', 'W_ITEM_STYLE', 'W_NO_EXPLAIN']
 
 /** Text the user copies back to their AI. Contains errors, or the meaningful warnings when there are no errors. */
 export function issuesReport(issues: Issue[], source: string): string {

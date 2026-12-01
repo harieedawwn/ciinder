@@ -84,6 +84,8 @@ export function isAnswered(answer: Answer | undefined): boolean {
       return answer.sequence.length > 0
     case 'group':
       return answer.placements.some((g) => g.some((p) => p !== null))
+    case 'spot':
+      return answer.picks.length > 0
     case 'flash':
     case 'essay':
       return true

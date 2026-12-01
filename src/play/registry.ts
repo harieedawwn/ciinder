@@ -10,6 +10,7 @@ import Match from './Match.svelte'
 import Mcq from './Mcq.svelte'
 import Order from './Order.svelte'
 import Short from './Short.svelte'
+import Spot from './Spot.svelte'
 import Tf from './Tf.svelte'
 
 export interface KindProps<I extends Item = Item> {
@@ -46,6 +47,7 @@ export const REGISTRY: Partial<Record<Kind, KindComponent>> = {
   match: Match,
   order: Order,
   group: Group,
+  spot: Spot,
   flash: Flash,
   essay: Essay,
 }
