@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-01T10:04Z
 Needs: P16
 Touches: src/core/embeds/geo*.ts, src/embeds/Geo*.svelte
 Model: Sonnet 5.5 · high — precise spec, but geometry/visibility logic is edge-case heavy and must be right
