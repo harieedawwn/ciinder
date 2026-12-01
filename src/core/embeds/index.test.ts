@@ -16,7 +16,7 @@ describe('embed registry', () => {
     expect(resolveEmbed('python')).toBeNull()
   })
   it('stub embeds keep the raw body', () => {
-    expect(parseEmbed('geo', ['A(0,0)', 'B(1,0)'], {}, 3)).toEqual({ model: { raw: 'A(0,0)\nB(1,0)' }, issues: [] })
+    expect(parseEmbed('plot', ['y = x', 'x = 1'], {}, 3)).toEqual({ model: { raw: 'y = x\nx = 1' }, issues: [] })
   })
 })
 
