@@ -1,4 +1,4 @@
-Status: CLAIMED 2026-12-01T12:45:03Z
+Status: DONE
 Needs: P17, P18, P19
 Touches: public/ciinder-guide.md, src/lib/aiPrompts.ts, src/core/guide.test.ts, public/samples/**, src/views/Guide/**, src/views/Home/** (sample link only)
 Model: Sonnet 5.5 · medium — content wiring; the guide text is already written by the manager
@@ -16,7 +16,12 @@ Read: docs/spec/guide-v2.md (the new guide, written by the manager), docs/FORMAT
   realistic content (reuse guide examples), + `index.json`. "Xem bộ mẫu" opens it as a shared set (not saved until the user saves).
 
 ## Done when
-- [ ] Guide test green; sample set has zero issues; opening the sample from first run works offline (PWA cache includes it).
-- [ ] `npm run verify` passes.
+- [x] Guide test green; sample set has zero issues; opening the sample from first run works offline (PWA cache includes it).
+- [x] `npm run verify` passes.
 
 ## Log
+- Guide v2 copied verbatim (all 22 examples already parse clean); guide.test now also fails on any W_EMBED_* warning.
+- AI_PROMPTS: four prompts (quick/plan/convert/summary), default tab 'quick'.
+- Sample: public/samples/vat-li-11-song-co.txt (22 items, 11 kinds + mindmap + all 6 drawn embeds) + index.json; src/core/sample.test.ts guards zero issues.
+- "Xem bộ mẫu" (EmptyDesk) → src/lib/sample.ts encodes the sample into a `#s=` link, so it opens as a shared set.
+- PWA precache now includes txt/json (dist/sw.js lists the sample). Gotcha: with `axes t u` the plot formula must use `t`.

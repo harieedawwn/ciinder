@@ -2,6 +2,7 @@
   // First run (docs/spec/ui-refresh.md §A): the three-step flow on one card.
   import { copyText, downloadText } from '../../lib/clipboard'
   import { fetchGuide } from '../../lib/guide'
+  import { openSample } from '../../lib/sample'
   import { startWithClipboard, startWithFile } from '../../lib/ingest'
   import { go } from '../../state/router.svelte'
   import Button from '../../ui/Button.svelte'
@@ -48,6 +49,7 @@
           <h2>Dán kết quả vào đây</h2>
           <button class="paste press" onclick={() => void startWithClipboard()}>Dán nội dung vào đây</button>
           <div class="row"><Button variant="quiet" icon="file" onclick={() => void startWithFile()}>Mở tệp .txt</Button></div>
+          <div class="row"><Button variant="quiet" icon="eye" onclick={() => void openSample()}>Xem bộ mẫu</Button></div>
         </div>
       </li>
     </ol>

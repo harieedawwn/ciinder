@@ -12,7 +12,7 @@
   let text = $state('')
   let failed = $state(false)
   let showText = $state(false)
-  let promptId = $state<(typeof AI_PROMPTS)[number]['id']>('plan')
+  let promptId = $state<(typeof AI_PROMPTS)[number]['id']>('quick')
   const prompt = $derived(AI_PROMPTS.find((p) => p.id === promptId)?.text ?? '')
   let area = $state<HTMLTextAreaElement>()
 

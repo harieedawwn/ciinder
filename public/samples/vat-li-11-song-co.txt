@@ -1,0 +1,188 @@
+# Bộ mẫu — Vật lí 11: Sóng cơ
+@desc: Bộ mẫu dùng đủ các dạng câu hỏi và công cụ vẽ của ciinder
+@subject: Vật lí
+@grade: 11
+@mode: practice
+
+## Phần I. Lí thuyết
+
+--- mindmap
+Bài 8: Mô tả sóng
+- Khái niệm và phân loại
+  - Sóng ngang: phần tử dao động vuông góc với phương truyền sóng
+  - Sóng dọc: phần tử dao động trùng với phương truyền sóng
+- Các đại lượng đặc trưng
+  - Chu kì, tần số: $f = \dfrac{1}{T}$, đơn vị Hz
+  - Bước sóng: quãng đường sóng truyền trong một chu kì
+    - Công thức: $\lambda = vT = \dfrac{v}{f}$
+- Truyền năng lượng: sóng mang năng lượng, không mang phần tử đi theo
+
+--- note
+Sóng cơ là ==dao động cơ lan truyền== trong một môi trường. Sóng truyền năng lượng nhưng **không** mang phần tử môi trường đi theo.
+
+| Đại lượng | Kí hiệu | Đơn vị |
+|---|---|---|
+| Chu kì | $T$ | s |
+| Tần số | $f$ | Hz |
+| Bước sóng | $\lambda$ | m |
+| Tốc độ truyền sóng | $v$ | m/s |
+
+--- note
+Mô tả sóng hình sin theo thời gian tại một điểm cố định.
+::: plot
+u = 4sin(2t)
+x: 0 .. 6.3
+y: -5 .. 5
+axes t u
+point (0.785, 4) "biên độ" proj
+:::
+
+--- flash
+Bước sóng $\lambda$
+>>>
+Quãng đường sóng truyền được trong một chu kì: $\lambda = vT = \dfrac{v}{f}$.
+
+--- flash
+Tần số $f$
+>>>
+Số dao động toàn phần thực hiện được trong một giây: $f = \dfrac{1}{T}$ (Hz).
+
+## Phần II. Nhận biết
+
+--- mcq
+Sóng ngang là sóng có phương dao động của các phần tử môi trường
+- trùng với phương truyền sóng
++ vuông góc với phương truyền sóng
+- luôn nằm ngang
+- luôn thẳng đứng
+?? Định nghĩa: phần tử dao động vuông góc với phương truyền sóng.
+
+--- mcq
+Đơn vị của tần số sóng trong hệ SI là
+- giây (s)
++ héc (Hz)
+- mét (m)
+- mét trên giây (m/s)
+?? Tần số $f = \dfrac{1}{T}$ nên có đơn vị là $\text{s}^{-1}$, gọi là héc (Hz).
+
+--- tf
+Xét sự truyền sóng cơ trong môi trường đàn hồi.
++ Sóng cơ không truyền được trong chân không.
+- Khi sóng truyền đi, các phần tử môi trường chuyển động theo sóng với tốc độ truyền sóng.
++ Sóng cơ truyền được năng lượng.
+- Tần số sóng thay đổi khi sóng truyền sang môi trường khác.
+?? Sóng cơ cần môi trường. Phần tử chỉ dao động quanh vị trí cân bằng. Tần số do nguồn quyết định nên không đổi.
+
+--- match
+Nối đại lượng với biểu thức hoặc ý nghĩa tương ứng.
+Chu kì $T$ :: Thời gian thực hiện một dao động toàn phần
+Tần số $f$ :: $f = \dfrac{1}{T}$
+Bước sóng $\lambda$ :: $\lambda = vT$
+Tốc độ sóng $v$ :: $v = \lambda f$
+?? Bốn đại lượng liên hệ nhau qua $\lambda = vT = \dfrac{v}{f}$.
+
+--- cloze bank
+Sóng cơ là dao động {{cơ}} lan truyền trong {{môi trường}}, sóng {{không}} truyền được trong chân không.
+- điện
+- vật chất rắn
+?? Sóng cơ cần môi trường để lan truyền nên không truyền được trong chân không.
+
+--- order
+Sắp xếp các bước xác định bước sóng từ đồ thị sóng.
+- Đọc hai điểm gần nhất dao động cùng pha
+- Đo khoảng cách giữa hai điểm đó
+- Đổi sang đơn vị mét
+- Ghi kết quả là bước sóng $\lambda$
+?? Bước sóng là khoảng cách giữa hai điểm gần nhất dao động cùng pha.
+
+--- group
+Phân loại các sóng sau.
+[Sóng ngang]
+- Sóng trên mặt nước
+- Sóng trên sợi dây đàn hồi
+[Sóng dọc]
+- Sóng âm trong không khí
+- Sóng nén trong lò xo
+?? Sóng dọc có phương dao động trùng với phương truyền sóng.
+
+## Phần III. Vận dụng
+
+--- short tol=0.01
+Một sóng có tần số $f = 50$ Hz truyền với tốc độ $v = 20$ m/s. Bước sóng của sóng là bao nhiêu mét?
+= 0,4
+?? $\lambda = \dfrac{v}{f} = \dfrac{20}{50} = 0{,}4$ m.
+
+--- short loose
+Tên gọi của quãng đường sóng truyền được trong một chu kì là gì?
+= bước sóng
+?? Quãng đường này gọi là bước sóng $\lambda = vT$.
+
+--- mcq
+Hình vẽ cho thấy nguồn $S$ và hai điểm $M$, $N$ trên cùng phương truyền sóng, $SM = 0{,}8$ m và $SN = 1{,}2$ m. Khoảng cách $MN$ là bao nhiêu?
+::: geo
+S (0, 0)
+M (2, 0)
+N (3, 0)
+seg S N
+tick S M 1
+caption Hình 1
+:::
+- 0,2 m
++ 0,4 m
+- 0,8 m
+- 2,0 m
+?? $MN = SN - SM = 1{,}2 - 0{,}8 = 0{,}4$ m.
+
+--- tf
+Một phần tử của môi trường dao động với li độ $u = 4 - t^2$ (đơn vị tuỳ ý) trong một khoảng thời gian ngắn.
+::: bbt
+x: -inf, 0, +inf
+y': +, 0, -
+y: -inf, 4, -inf
+:::
++ Li độ cực đại bằng 4.
+- Li độ luôn tăng theo $t$.
++ Li độ đạt cực đại tại $t = 0$.
+- Li độ cực đại bằng 0.
+?? Hàm số tăng khi $t < 0$, giảm khi $t > 0$, cực đại bằng 4 tại $t = 0$.
+
+--- note
+Tốc độ truyền âm thay đổi theo môi trường.
+::: chart bar
+title: Tốc độ truyền âm
+unit: m/s
+cols: Không khí | Nước | Thép
+Tốc độ: 343 | 1480 | 5960
+:::
+
+--- note
+Một vài mốc nghiên cứu về sóng.
+::: timeline
+1678 | Huygens đưa ra nguyên lí truyền sóng
+1801 | Young thực hiện thí nghiệm giao thoa
+1887 | Hertz tạo ra và đo sóng điện từ
+:::
+
+--- flash
+Quá trình truyền sóng cơ
+>>>
+::: flow
+Nguồn dao động -[kích thích]-> Phần tử gần nguồn -[lan truyền]-> Phần tử xa hơn -[truyền năng lượng]-> Sóng lan truyền
+:::
+
+--- spot
+Tìm phần **sai** trong nhận xét sau.
+Sóng {ngang} có phương dao động {!trùng => vuông góc} với phương {truyền sóng}.
+?? Sóng ngang có phương dao động vuông góc với phương truyền sóng.
+
+--- spot
+Tìm phần sai trong lời giải sau.
+{Tần số $f = 50$ Hz, $v = 20$ m/s} {Bước sóng $\lambda = vf$} {!Bước sóng $\lambda = vf$ => $\lambda = \dfrac{v}{f} = 0{,}4$ m}
+?? Bước sóng tính bằng $\lambda = \dfrac{v}{f}$, không phải tích $vf$.
+
+--- essay
+Trình bày sự khác nhau giữa sóng ngang và sóng dọc, kèm một ví dụ cho mỗi loại.
+>>>
+- Sóng ngang: phần tử dao động [[vuông góc]] với phương truyền sóng, ví dụ [[sóng trên mặt nước]].
+- Sóng dọc: phần tử dao động [[trùng]] với phương truyền sóng, ví dụ [[sóng âm trong không khí]].
+- Cả hai đều [[truyền năng lượng]] mà không mang phần tử đi theo.

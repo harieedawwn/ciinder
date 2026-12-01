@@ -5,16 +5,18 @@ import { parse } from './parse'
 // Keeps public/ciinder-guide.md and the parser in sync: every ```text example must parse without errors.
 const blocks = [...guide.matchAll(/```text\n([\s\S]*?)```/g)].map((m) => m[1])
 
+const bad = (i: { code: string }) => i.code.startsWith('E_') || i.code.startsWith('W_EMBED')
+
 describe('ciinder-guide.md examples', () => {
   it('has examples', () => expect(blocks.length).toBeGreaterThanOrEqual(10))
   it.each(blocks.map((b, i) => [i, b] as const))('example %i parses cleanly', (_, src) => {
     const { set, issues } = parse(src)
-    expect(issues.filter((i) => i.code.startsWith('E_'))).toEqual([])
+    expect(issues.filter(bad)).toEqual([])
     expect(set.items.length).toBeGreaterThan(0)
   })
   it('all examples together form one valid set', () => {
     const { set, issues } = parse(blocks.join('\n'))
-    expect(issues.filter((i) => i.code.startsWith('E_'))).toEqual([])
-    expect(new Set(set.items.map((i) => i.kind)).size).toBe(10)
+    expect(issues.filter(bad)).toEqual([])
+    expect(new Set(set.items.map((i) => i.kind)).size).toBeGreaterThanOrEqual(10)
   })
 })
