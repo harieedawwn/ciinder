@@ -10,14 +10,16 @@ UI language: Vietnamese. Code, comments, commit messages: English.
 ## Where things are (details: docs/ARCH.md)
 - `src/core/` pure TS logic + tests (parse, grade, share) · `src/play/` one component per question kind + registry
 - `src/views/` screens · `src/ui/` shared components · `src/state/` rune stores · `src/lib/` browser helpers · `src/styles/` tokens
-- Handoff for a new manager chat: docs/HANDOFF.md
-- Session prompt the user pastes: docs/SESSION_PROMPT.xml
-- Specs: docs/FORMAT.md (text format, grading, share codec) · docs/DESIGN.md (look, motion, sound, words) · docs/PHASES.md (plan) · docs/PROGRESS.md (log) · docs/INBOX.md (user notes)
+- `src/core/embeds/` + `src/embeds/` `:::` blocks drawn by the app (mind map, geo, plot, bbt, chart, timeline, flow) · `src/modes/` mode registry
+- Plan: one file per phase in docs/phases/ (Status/Needs/Touches header) · history: docs/HISTORY.md · user notes: docs/INBOX.md
+- Specs: docs/FORMAT.md (text format, grading, share codec) · docs/DESIGN.md (look, motion, sound, words) · docs/spec/*.md (embeds, modes, ui-refresh, notes, backlog)
+- Session prompt the user pastes: docs/SESSION_PROMPT.xml · handoff for a new manager chat: docs/HANDOFF.md
 
 ## Rules
 - Svelte 5 runes only (`$state`, `$derived`, `$props`, `$effect`); no Svelte 4 stores/syntax. TypeScript strict.
 - No new runtime dependencies without a strong reason (bundle budget in ARCH). Prefer platform APIs.
-- Keep files small and single-purpose (< ~300 lines). New question kind = parser case + `src/play/<Kind>.svelte` + registry line + guide section + tests.
+- Keep files small and single-purpose (< ~300 lines). New question kind = parser case + `src/play/<Kind>.svelte` + registry line + guide section + tests. New embed = `src/core/embeds/<name>.ts` + `src/embeds/<Name>.svelte` + registry lines + guide example + tests.
+- AIs never write HTML/SVG for content: anything visual is a declarative `:::` embed (docs/spec/embeds.md). Embed errors are warnings with line numbers, never crashes.
 - `public/ciinder-guide.md` and `src/core/parse.ts` must stay in sync (a test parses every guide example).
 - Follow docs/DESIGN.md strictly, especially the "do not" list. All user-facing strings Vietnamese, from the Words list when possible.
 - Content from links/files is untrusted: render only through `src/render/` (sanitized).
@@ -25,6 +27,9 @@ UI language: Vietnamese. Code, comments, commit messages: English.
 - Mobile overflow: every `display: grid` container sets `grid-template-columns: minmax(0, 1fr)` (or explicit columns); flex/grid children holding text get `min-width: 0`. After UI changes, check at 360px that `scrollWidth == clientWidth` with a long title and formulas.
 
 ## Workflow
-- Work on `main`. Commit: `phase N: <summary>`; add `[deploy]` to the message only when the phase says Deploy: yes (CI deploys only then).
+- Work on `main`, push with `git push origin HEAD:main`. Commit: `Pxx: <summary>`; add `[deploy]` only when the phase says Deploy: yes (CI deploys only then).
 - Don't read whole folders "to get familiar" — open what the current task needs (grep/glob first).
-- Ask the user nothing during a phase unless truly blocked; make sensible decisions and note them in docs/PROGRESS.md.
+- Ask the user nothing during a phase unless truly blocked; make sensible decisions and note them in the phase file's Log.
+
+## Compact instructions
+Keep: current phase id + its Done-when status, files changed, failing tests. Drop: file dumps, screenshots, logs.

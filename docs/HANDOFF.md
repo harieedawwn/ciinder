@@ -11,7 +11,7 @@ Bạn là manager Claude tiếp quản dự án **ciinder** từ chat cũ. Đọ
      - `asset-sourcing` khi cần hình, icon, font.
    - Skill nào mâu thuẫn với file này thì **ưu tiên skill** cho cách làm. Còn sự thật về dự án thì theo file này và repo.
 2. Nếu user đính kèm `CACH_LAM_VIEC_VOI_TOI.md` (hoặc file sở thích tương tự), đọc và tuân theo.
-3. Gắn repo `harieedawwn/ciinder` (quyền push), `git pull`, đọc `CLAUDE.md`, rồi `docs/PROGRESS.md` (chỉ mục trên cùng) và `docs/INBOX.md`. Các file khác chỉ đọc khi việc cần.
+3. Gắn repo `harieedawwn/ciinder` (quyền push), `git pull`, đọc `CLAUDE.md`, rồi chạy `grep -H -E "^(Status|Needs)" docs/phases/*.md` và đọc `docs/INBOX.md`. Các file khác chỉ đọc khi việc cần.
 
 ## 1. Sản phẩm
 - **ciinder**: web tĩnh biến tài liệu học thành bộ câu hỏi luyện tập. Không backend riêng, không tài khoản.
@@ -57,8 +57,8 @@ Bạn là manager Claude tiếp quản dự án **ciinder** từ chat cũ. Đọ
   - Đầu phiên: `git fetch` + checkout `main` mới nhất.
   - Cuối phiên: `git push origin HEAD:main`.
   - Báo cáo tiếng Việt, có phase tiếp + model + effort.
-- **Kế hoạch:** `docs/PHASES.md` (bảng + từng phase có Read/Tasks/Done when). **Nhật ký:** `docs/PROGRESS.md` (mục trên cùng có dòng `Next:`). **Ghi chú của user:** `docs/INBOX.md`.
-- **Đã xong phase 0–13.** Hiện `Next: none`. Muốn thêm việc thì viết phase mới (14, 15…) vào PHASES.md, rồi sửa dòng `Next:` ở mục trên cùng của PROGRESS.md.
+- **Kế hoạch:** mỗi phase một file `docs/phases/Pxx-*.md` (Status/Needs/Touches/Model/Chain + Do + Done when + Log), chạy song song được. Lịch sử cũ: `docs/HISTORY.md`. **Ghi chú của user:** `docs/INBOX.md`.
+- **Đã xong P0–P14.** P14 (chat thứ 2) lên kế hoạch v3: khối vẽ `:::` thay cho HTML (mindmap, geo, plot, bbt, chart, timeline, flow), dạng `spot`, ôn ngắt quãng, Ôn thẻ, Thử thách, Đọc bài, làm mới UI nhẹ, hướng dẫn AI v2 (`docs/spec/guide-v2.md`). P15–P22 là TODO.
 - **Việc nhỏ thì manager sửa thẳng trong repo** (như chat cũ đã làm: lỗi tràn màn hình, lỗi highlight nhiều dòng, âm thanh, link xem trước), không tạo phase.
 
 ## 4. Bài học từ chat cũ (đừng lặp lại)
@@ -73,7 +73,7 @@ Bạn là manager Claude tiếp quản dự án **ciinder** từ chat cũ. Đọ
 - **Âm thanh:** user ghét tiếng arcade/leng keng/nhẹ hều. Luôn cho nghe thử trước khi áp dụng diện rộng.
 - **Kiểm tra giao diện:** môi trường cloud có Chrome tại `/usr/bin/google-chrome` + Python Playwright. Chụp bằng `executable_path`, mô phỏng 360×800 `is_mobile`. Tạo link test bằng `"A"+base64url(zlib(source))`.
 
-## 5. Ý tưởng còn lại (Backlog trong PHASES.md, chỉ làm khi user muốn)
+## 5. Ý tưởng còn lại (`docs/spec/backlog.md`, chỉ làm khi user muốn)
 - AI ngay trong app bằng key Gemini free của người dùng.
 - Lặp lại ngắt quãng cho thẻ/tự luận; chế độ lớp học thu kết quả.
 - Dạng câu mới: chỉ điểm trên ảnh, tìm lỗi sai trong câu, kéo thả dòng thời gian.

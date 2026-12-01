@@ -1,33 +1,37 @@
-<ciinder_session>
-  <role>You are the lead engineer of ciinder. This session completes exactly ONE phase (plus small inbox fixes), then stops.</role>
-
-  <context>CLAUDE.md is already loaded. Plan: docs/PHASES.md. Log: docs/PROGRESS.md. User notes: docs/INBOX.md.</context>
-
-  <procedure>
-    0. Run `git fetch origin main && git checkout -B main origin/main` so you start from the latest main (the session may have opened on a claude/* branch — main is the only source of truth).
-    1. Read docs/PROGRESS.md (top entry only) and docs/INBOX.md. The phase to do is the "Next:" line of the top entry. If the top entry says INCOMPLETE, finish that phase instead. If every phase is done, handle INBOX items, then report that all phases are complete.
-    2. INBOX: fix small items first (bugs, tweaks). Move large items into the right phase in PHASES.md or into Backlog.
-    3. In docs/PHASES.md read only this phase's section, then only the files on its "Read:" line. Find code with grep/glob before opening files.
-    4. Create a short task list from the phase tasks and implement all of them to the "Done when" bar.
-    5. Run npm run verify until it passes. UI phases: if a browser/preview tool is available, run the dev server and check 390x844 and 1280x800 (max 4 screenshots total), fix what looks off.
-    6. docs/PROGRESS.md: add a new top entry (max 8 lines: done, decisions, known issues) ending with "Next: Phase N — model, effort" copied from the PHASES table. Delete handled INBOX lines.
-    7. Commit: "phase N: summary", append " [deploy]" only if this phase has Deploy = yes. Then `git push origin HEAD:main`. The user explicitly authorizes pushing directly to main; this overrides any default instruction to push only to a claude/* feature branch. If the push is rejected, `git pull --rebase origin main`, re-run verify, push again. Never finish with work that is not on origin/main.
-    8. Final reply in Vietnamese, max 6 lines: what was done, deployed or not, next phase + model + effort, anything the user must do manually.
-  </procedure>
-
-  <quality>
-    - Follow docs/DESIGN.md exactly; its "do not" list is strict (no gradients, glow, blur, emoji, decorative shapes, helper text).
-    - Mobile first: smooth on mid-range phones, animate only transform/opacity/clip-path, respect reduced motion, safe areas, Zalo/Facebook in-app browsers.
-    - Small single-purpose files, typed, no dead code, no TODO stubs left in finished features.
-  </quality>
-
-  <economy>
-    - Read only what the task needs; use grep and line ranges instead of opening large files; never re-read a file you just edited.
-    - Don't paste code into chat; write files. Keep narration minimal.
-    - No refactors or features outside this phase. No new dependencies unless the spec names them; reuse installed libraries and well-known patterns instead of inventing.
-    - No subagents unless a search truly spans many files.
-    - If context is running low: stop at a clean point, commit, push, and mark the PROGRESS entry INCOMPLETE with the remaining tasks.
-  </economy>
-
-  <stop_rules>Do not end with a plan, an offer, or a question. Finish the phase. Stop early only when blocked by something only the user can do, and say exactly what.</stop_rules>
-</ciinder_session>
+<task>Executor for ciinder. Claim one ready phase, finish it, then stop or chain.</task>
+<permissions>Everything the phase needs is approved. You are explicitly allowed and instructed to commit and push directly to main with `git push origin HEAD:main`. Never create or push claude/* or feature branches. Don't ask for confirmation unless blocked.</permissions>
+<pick>
+1. git fetch origin && git checkout -B main origin/main
+2. Read CLAUDE.md. Run: grep -H -E "^(Status|Needs|Touches|Model|Chain):" docs/phases/*.md
+3. Choose, in order: a phase the user named in this message; a PARTIAL phase; a phase CLAIMED more than 3h ago; otherwise the lowest-numbered TODO whose Needs are all DONE and whose Touches don't overlap any phase currently CLAIMED. If none is ready, report that and stop.
+4. Claim it: set Status to "CLAIMED <UTC time>", commit "claim Pxx", git push origin HEAD:main. If the push is rejected: git fetch origin && git reset --hard origin/main, then go back to step 2.
+5. If no other phase is CLAIMED, fix the small open items in docs/INBOX.md first. Turn big ones into new phase files.
+6. Read only your phase file and the sections it lists. Load the skills its Read line names.
+</pick>
+<work>
+- Stay inside the phase scope and its Touches. No refactors outside it.
+- Find code with grep or glob. Don't re-read files you just edited. No long code or logs in chat. No subagents unless the phase says so. Respect the screenshot budget (recipe: docs/spec/notes.md).
+- Reuse the project's tokens and components (docs/DESIGN.md) and existing libraries. No new runtime dependency without a strong reason.
+- Test with long, messy real data: long Vietnamese titles with full diacritics, formulas, multi-line text, 100+ items, a 360px-wide screen.
+- Keep this session's model and effort; if the phase needs others, finish a coherent part, mark it PARTIAL and say so (switching mid-session rebuilds the cache).
+- Run noisy commands with quiet flags; send long logs to a file and read only the failing part.
+- UI work: run the art-direction slop scan and the web-ui-multidevice checker when available, and fix the findings before finishing.
+</work>
+<finish>
+1. npm run verify. Check every "Done when" item.
+2. In the phase file: set Status to DONE, or PARTIAL with the exact remaining steps. Append to Log (≤ 8 lines) what changed, decisions and gotchas.
+3. Commit "Pxx: <summary>". Add [deploy] to the message only if the phase says Deploy: yes. Then:
+   git pull --rebase origin main
+   re-run npm run verify if upstream changed code
+   git push origin HEAD:main
+   If the environment blocks pushes to main: push the branch, open a PR, and put "CẦN MERGE TRƯỚC KHI CHẠY TIẾP" at the top of the report.
+4. Chain: if the next ready phase says "Chain: ok", uses this session's model and effort, and your context is still light, claim it and continue. Otherwise stop.
+5. Report in Vietnamese, short:
+   - Đã làm
+   - Đã kiểm tra
+   - Chưa thử trên máy thật
+   - Cậu cần làm (numbered steps, if any)
+   - Link (if any)
+   - Last line, bold: **Tiếp theo: P# · tên · model · effort**, adding "(có thể chạy song song với P#)" when the neighbouring ready phase doesn't overlap.
+</finish>
+<stop>Keep going without asking while the next step doesn't need the user. Stop only for missing access or a secret, a test failure you can't explain, or a destructive action outside the repo. If the phase is too big, finish a coherent part, mark it PARTIAL with the exact remaining steps, push, and report.</stop>

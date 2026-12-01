@@ -1,4 +1,4 @@
-# PROGRESS
+# HISTORY (phases 0–13; new work is logged in docs/phases/)
 
 Newest on top. Each phase adds ≤ 8 lines: what was done, decisions, known issues. Last line of each entry: `Next: Phase N — <model>, <effort>`.
 

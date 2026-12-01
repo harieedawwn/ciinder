@@ -1,3 +1,11 @@
+Status: DONE
+Needs: -
+Touches: -
+Model: -
+Chain: no
+
+Archive of the original plan (phases 0–13, all done). History log: docs/HISTORY.md. Backlog moved to docs/spec/backlog.md.
+
 # PHASES
 
 One phase per Claude Code session. Each phase lists what to read (read ONLY that), tasks, and "Done when".
