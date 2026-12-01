@@ -2,6 +2,11 @@
 
 Newest on top. Each phase adds ≤ 8 lines: what was done, decisions, known issues. Last line of each entry: `Next: Phase N — <model>, <effort>`.
 
+## After Phase 13 (planner fixes, see docs/HANDOFF.md)
+- Mobile overflow fix (grids minmax(0,1fr) + guards); Mark/strike multi-line fix; shared links open the start screen; options open by default.
+- OG image + meta; Cloudflare Worker `worker/preview.js` for per-set link previews (`previewBase` in cloud.config.ts).
+Next: none — new work: add Phase 14+ to PHASES.md and set this line
+
 ## Phase 13 — Start options, answer key & print, AI prompts
 - `selectItems`/`kindCounts`/`sectionCounts` in `core/attempt.ts` (+ tests). StartPanel "Tùy chọn" (collapsed): Xáo thứ tự, Xáo đáp án, Dạng câu hỏi / Phần chips (`ui/Chip`), Số câu; summary line; last choice per set in localStorage (`startPrefs.ts`, includes pick seed).
 - Xáo đáp án off = `Attempt.fixedOptions`, honoured by Mcq/Tf only (match/order/group/cloze keep their seeded mix, otherwise they would start solved).
