@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-01T12:45:03Z
 Needs: P17, P18, P19
 Touches: public/ciinder-guide.md, src/lib/aiPrompts.ts, src/core/guide.test.ts, public/samples/**, src/views/Guide/**, src/views/Home/** (sample link only)
 Model: Sonnet 5.5 · medium — content wiring; the guide text is already written by the manager
