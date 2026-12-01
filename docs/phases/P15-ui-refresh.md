@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-01T09:36Z
 Needs: -
 Touches: src/views/Home/**, src/views/Shared/**, src/views/Read/**, src/modes/**, src/ui/** (new files only), src/state/router.svelte.ts, src/App.svelte, docs/DESIGN.md
 Model: Sonnet 5.5 · medium — layout work against a concrete spec using existing desk components; taste pieces already exist
