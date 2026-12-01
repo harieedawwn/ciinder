@@ -29,3 +29,7 @@
 
 /* Essay keyword (outside masking modes it reads as a highlighter mark). */
 .rich mark.kw { color: inherit; background: none; position: relative; isolation: isolate; font-weight: 600; }
+
+/* Embed placeholders (src/embeds/Embed.svelte is mounted inside). */
+.rich .embed { display: block; min-width: 0; max-width: 100%; }
+.rich.md:has(> .embed) { width: 100%; }

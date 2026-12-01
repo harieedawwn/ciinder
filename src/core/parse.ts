@@ -1,6 +1,8 @@
 // Text → QuizSet + issues (docs/FORMAT.md §1–§5). Line numbers always refer to the original text.
 import { parseBlock, type Attrs, type BlockItem, type Line } from './block'
 import { makeIssue, type Issue } from './issues'
+import { protectEmbeds, restoreEmbeds } from './embeds/blocks'
+import { closerIndex, openerAt, resolveEmbed } from './embeds/index'
 import { mathBalanced } from './mathspan'
 import { parseNumber } from './normalize'
 import { KINDS, SCORED_KINDS, isScored, type Item, type Kind, type Meta, type QuizSet, type Section } from './types'
@@ -42,11 +44,20 @@ function preprocess(source: string, issues: Issue[]): Line[] {
 
   let lines = all
   let best: Line[] | null = null
+  const texts = all.map((l) => l.text)
   for (let i = 0; i < all.length; i++) {
     if (!FENCE.test(all[i].text)) continue
+    // A fence named after an embed (```mindmap) is content, never the outer wrapper: skip over it.
+    if (openerAt(all[i].text)) {
+      i = Math.max(i, closerIndex(texts, i))
+      continue
+    }
     const start = i + 1
     let end = start
-    while (end < all.length && !FENCE.test(all[end].text)) end++
+    for (; end < all.length; end++) {
+      if (openerAt(all[end].text)) end = Math.max(end, closerIndex(texts, end))
+      else if (FENCE.test(all[end].text)) break
+    }
     const body = all.slice(start, end)
     if (body.some((l) => HEADER.test(l.text)) && (!best || body.length > best.length)) best = body
     i = end
@@ -130,8 +141,11 @@ export function parse(source: string): ParseResult {
 
   const finish = (kind: Kind, attrs: Attrs, header: number, body: Line[]) => {
     if (!mathBalanced(body.map((l) => l.text).join('\n'))) issues.push(makeIssue('E_MATH', header))
-    const it = parseBlock(kind, attrs, header, body, issues)
-    if (!it) return
+    const sectionTitle = sections[sections.length - 1]?.title
+    const { lines: safe, embeds } = protectEmbeds(body, issues, sectionTitle)
+    const parsed = parseBlock(kind, attrs, header, safe, issues)
+    if (!parsed) return
+    const it = restoreEmbeds(parsed, embeds)
     const h = hash(kind + '\u0000' + it.prompt + '\u0000' + firstOf(it))
     let id = h
     for (let k = 2; ids.has(id); k++) id = `${h}-${k}`
@@ -140,6 +154,7 @@ export function parse(source: string): ParseResult {
     items.push({ ...it, id, sectionId, noteId: it.kind === 'note' ? undefined : noteId } as Item)
   }
 
+  const texts = lines.map((l) => l.text)
   for (let i = 0; i < lines.length; i++) {
     const { n, text } = lines[i]
     let m: RegExpExecArray | null
@@ -147,13 +162,21 @@ export function parse(source: string): ParseResult {
       started = true
       headers++
       const word = m[1].toLowerCase()
-      const kind = (KINDS as readonly string[]).includes(word) ? (word as Kind) : ALIASES[word]
+      // `--- mindmap` (or an alias) = a note whose whole body is a mind map.
+      const sugar = resolveEmbed(word) === 'mindmap'
+      const kind = sugar ? 'note' : (KINDS as readonly string[]).includes(word) ? (word as Kind) : ALIASES[word]
       let j = i + 1
-      while (j < lines.length && !HEADER.test(lines[j].text) && !SECTION.test(lines[j].text)) j++
+      while (j < lines.length && !HEADER.test(lines[j].text) && !SECTION.test(lines[j].text)) {
+        // A closed embed may contain `## ` lines (mind map headings): skip to its closer.
+        if (openerAt(lines[j].text)) j = Math.max(j, closerIndex(texts, j, (t) => HEADER.test(t)))
+        j++
+      }
       if (!kind) issues.push(makeIssue('E_UNKNOWN_TYPE', n, `(${m[1]})`))
       else {
-        if (!KINDS.includes(word as Kind)) issues.push(makeIssue('W_ALIAS', n, `(${m[1]} → ${kind})`))
-        finish(kind, parseAttrs(kind, m[2] ?? '', n, issues), n, lines.slice(i + 1, j))
+        if (word !== 'mindmap' && !KINDS.includes(word as Kind)) issues.push(makeIssue('W_ALIAS', n, `(${m[1]} → ${sugar ? 'mindmap' : kind})`))
+        const body = lines.slice(i + 1, j)
+        const wrapped = sugar ? [{ n, text: `::: mindmap ${m[2] ?? ''}` }, ...body, { n: lines[j - 1]?.n ?? n, text: ':::' }] : body
+        finish(kind, sugar ? {} : parseAttrs(kind, m[2] ?? '', n, issues), n, wrapped)
       }
       i = j - 1
     } else if ((m = SECTION.exec(text))) {

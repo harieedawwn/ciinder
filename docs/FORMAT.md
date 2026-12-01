@@ -35,6 +35,7 @@ Type aliases (normalize to the canonical name; warn `W_ALIAS`):
 | essay | tu-luan, recall |
 | flash | the, card, flashcard |
 | note | ngu-canh, context, passage, info |
+| mindmap → note | so-do-tu-duy, sodo, mm, map — `--- mindmap` = a `note` whose whole body is a mind map (see §4 Embeds); no root line → the section title is the root. `## ` still ends the block; inside `::: mindmap … :::` it does not. |
 
 ## 3. Line roles inside a block
 Checked in this order. A leading `\` escapes the role (removed, line becomes plain content).
@@ -63,6 +64,16 @@ Lenient item recognition (warn `W_ITEM_STYLE`):
 - Math: `$...$`, `$$...$$` via KaTeX (+ mhchem `\ce{}`), lazy-loaded only if content contains `$`.
 - `{{a|b}}` cloze blank (cloze only; elsewhere literal).
 - `[[kw]]` essay keyword (essay answer only; elsewhere render inner text plain).
+
+### Embeds (`::: name … :::`) — full spec: docs/spec/embeds.md
+- Opener `::: name attrs` (≤ 3 leading spaces, optional `?? `/`!! ` before it), closer = a line `:::`. Body lines are
+  never role-parsed: the block parser sees one placeholder line per embed (`src/core/embeds/blocks.ts`), and item fields
+  store the canonical form `::: name @N attrs\n…\n:::` (`@N` = absolute line of the first body line, for issue lines).
+- Leniency: no closer → ends at the block end (`W_EMBED_UNCLOSED`); ```` ```name ```` / `~~~name` fence with a known name
+  (`W_EMBED_FENCE`, silent in the report; pre-processing step 2 skips such inner fences); unknown name → code block
+  (`W_EMBED_UNKNOWN`); body problems → `W_EMBED_BODY` with the absolute line. Never errors.
+- A closed embed may contain `## ` lines; the block does not end there.
+- Names and aliases: `src/core/embeds/index.ts` (`mindmap`, `geo`, `plot`, `bbt`, `chart`, `timeline`, `flow`).
 
 ## 5. Validation (errors block saving; warnings don't)
 | code | condition |

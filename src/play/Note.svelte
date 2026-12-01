@@ -13,7 +13,7 @@
   }
 </script>
 
-<section class="note">
+<section class="note" class:tall={item.prompt.includes(':::')}>
   <button class="head" aria-expanded={open} onclick={toggle}>
     <span>Ngữ cảnh</span>
     <span class="chev" class:open><Icon name="down" size={20} /></span>
@@ -27,4 +27,6 @@
   .chev { display: inline-flex; transition: transform var(--t-std) var(--ease-out); }
   .chev.open { transform: rotate(180deg); }
   .note :global(.body) { padding-bottom: 4px; line-height: 1.55; overflow-wrap: anywhere; max-height: 40dvh; overflow-y: auto; }
+  /* Notes holding an embed (mind map, figure) show it whole; the embed handles its own scrolling. */
+  .note.tall :global(.body) { max-height: none; overflow: visible; }
 </style>

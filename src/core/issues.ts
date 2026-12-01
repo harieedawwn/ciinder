@@ -2,7 +2,7 @@
 
 export const ISSUE_TEXT = {
   E_NO_BLOCKS: ['Không tìm thấy câu hỏi nào.', 'Mỗi câu hỏi phải bắt đầu bằng dòng "--- dạng", ví dụ "--- mcq".'],
-  E_UNKNOWN_TYPE: ['Dạng câu hỏi không hợp lệ.', 'Dùng một trong các dạng: mcq, tf, short, cloze, match, order, group, essay, flash, note.'],
+  E_UNKNOWN_TYPE: ['Dạng câu hỏi không hợp lệ.', 'Dùng một trong các dạng: mcq, tf, short, cloze, match, order, group, essay, flash, note, mindmap.'],
   E_EMPTY_PROMPT: ['Câu hỏi chưa có nội dung.', 'Viết nội dung câu hỏi ngay dưới dòng "---".'],
   E_MCQ_OPTIONS: ['Câu trắc nghiệm cần ít nhất 2 phương án và ít nhất 1 phương án đúng.', 'Thêm dấu + trước phương án đúng, dấu - trước phương án sai.'],
   E_TF_ITEMS: ['Câu đúng/sai cần từ 2 đến 8 mệnh đề.', 'Viết mỗi mệnh đề trên một dòng, bắt đầu bằng + (đúng) hoặc - (sai).'],
@@ -24,6 +24,10 @@ export const ISSUE_TEXT = {
   W_PREAMBLE: ['Đã bỏ qua lời dẫn ở đầu.', ''],
   W_ALIAS: ['Tên dạng được viết theo cách khác.', 'Dùng tên chuẩn: mcq, tf, short, cloze, match, order, group, essay, flash, note.'],
   W_ITEM_STYLE: ['Phương án được viết theo cách khác.', 'Dùng + cho phương án đúng, - cho phương án sai, không ghi A, B, C.'],
+  W_EMBED_UNCLOSED: ['Khối hình chưa có dòng ::: để đóng.', 'Thêm một dòng chỉ có ::: ngay sau nội dung của khối.'],
+  W_EMBED_FENCE: ['Khối hình được viết bằng ``` thay vì :::.', 'Mở bằng "::: tên" và đóng bằng dòng ":::".'],
+  W_EMBED_UNKNOWN: ['Tên khối hình không hợp lệ.', 'Dùng một trong các tên: mindmap, geo, plot, bbt, chart, timeline, flow.'],
+  W_EMBED_BODY: ['Khối hình có dòng chưa đọc được.', 'Sửa dòng này theo đúng mẫu trong hướng dẫn.'],
 } as const satisfies Record<string, readonly [string, string]>
 
 export type IssueCode = keyof typeof ISSUE_TEXT
@@ -45,7 +49,7 @@ export const isError = (i: Issue): boolean => i.code.startsWith('E_')
 export const hasErrors = (issues: Issue[]): boolean => issues.some(isError)
 
 /** Lenient fixes the app already applied; not worth sending back to the AI. */
-const SILENT: IssueCode[] = ['W_FENCE_STRIPPED', 'W_PREAMBLE', 'W_ALIAS', 'W_ITEM_STYLE', 'W_NO_EXPLAIN']
+const SILENT: IssueCode[] = ['W_EMBED_FENCE', 'W_FENCE_STRIPPED', 'W_PREAMBLE', 'W_ALIAS', 'W_ITEM_STYLE', 'W_NO_EXPLAIN']
 
 /** Text the user copies back to their AI. Contains errors, or the meaningful warnings when there are no errors. */
 export function issuesReport(issues: Issue[], source: string): string {

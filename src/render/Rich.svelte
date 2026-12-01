@@ -1,7 +1,8 @@
 <script lang="ts">
   // Renders untrusted content (markdown + math). The only place content goes through {@html}.
-  import { untrack } from 'svelte'
-  import { toHtml } from './rich.svelte'
+  import { mount, unmount, untrack } from 'svelte'
+  import Embed from '../embeds/Embed.svelte'
+  import { embedsOf, toHtml } from './rich.svelte'
 
   let {
     src,
@@ -20,7 +21,20 @@
     onrender?: (el: HTMLElement) => void
   } = $props()
 
-  const html = $derived(toHtml(src, { inline, kw }))
+  const spans = $derived(embedsOf(src))
+  const html = $derived(toHtml(src, { inline, kw }, spans))
+
+  // Mount an embed renderer into each placeholder of this Rich (not of nested ones); unmount when the HTML changes.
+  $effect(() => {
+    void html
+    const node = el
+    if (!node || !spans.length) return
+    const list = untrack(() => spans)
+    const mounted = [...node.querySelectorAll<HTMLElement>('.embed[data-embed]')]
+      .filter((t) => t.closest('.rich') === node && list[+t.dataset.embed!])
+      .map((t) => mount(Embed, { target: t, props: { span: list[+t.dataset.embed!] } }))
+    return () => mounted.forEach((m) => unmount(m))
+  })
 
   $effect(() => {
     void html
