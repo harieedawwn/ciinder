@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 10:28Z
 Needs: P16
 Touches: src/core/embeds/{plot,expr,bbt,chart,timeline,flow}*.ts, src/embeds/{Plot,Bbt,Chart,Timeline,Flow}*.svelte, src/render/markdown.ts (only the `==mark==` rule)
 Model: Sonnet 5.5 · medium — clear specs with tests; the expression parser is small and well known
