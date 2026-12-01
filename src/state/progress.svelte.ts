@@ -47,11 +47,19 @@ export interface Progress {
   mastery: Record<string, Mastery>
   /** Leitner state per item id (docs/spec/modes.md §3). */
   srs: SrsMap
+  /** Thử thách records: survival = streak, speed = points, pairs = ms (lower is better). */
+  best: Best
+}
+
+export interface Best {
+  survival?: number
+  speed?: number
+  pairs?: number
 }
 
 const HISTORY_MAX = 30
 const key = (setId: string) => `prog:${setId}`
-const empty = (): Progress => ({ current: null, last: null, history: [], results: {}, mastery: {}, srs: {} })
+const empty = (): Progress => ({ current: null, last: null, history: [], results: {}, mastery: {}, srs: {}, best: {} })
 
 export const progress = $state({ setId: '', data: empty() })
 

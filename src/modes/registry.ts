@@ -10,10 +10,14 @@ export interface ModeInfo {
   mind?: number
   /** Items due for spaced review. */
   due?: number
+  /** One-tap cards (mcq single, tf statements, spot) for Thử thách. */
+  quick?: number
+  /** Pairs for Ghép cặp. */
+  pairs?: number
 }
 
 export interface StudyMode {
-  id: 'practice' | 'test' | 'review' | 'cards' | 'read'
+  id: 'practice' | 'test' | 'review' | 'cards' | 'challenge' | 'read'
   label: string
   /** ≤ 5 words, shown under the label. */
   hint: string | ((i: ModeInfo) => string)
@@ -30,6 +34,7 @@ export const MODES: readonly StudyMode[] = [
   { id: 'test', label: 'Làm bài', hint: 'Tính giờ, nộp mới chấm', icon: 'clock', available: (i) => i.scored > 0, run: { kind: 'play', mode: 'test' }, options: true },
   { id: 'review', label: 'Ôn câu cần ôn', hint: (i) => `${i.due ?? 0} câu đến hạn`, icon: 'retry', available: (i) => (i.due ?? 0) > 0, run: { kind: 'play', mode: 'practice', due: true }, options: false },
   { id: 'cards', label: 'Ôn thẻ', hint: 'Thẻ, tự luận, sơ đồ', icon: 'copy', available: (i) => i.study > 0 || (i.mind ?? 0) > 0, run: { kind: 'play', mode: 'practice', study: true }, options: false },
+  { id: 'challenge', label: 'Thử thách', hint: 'Sinh tồn, tốc độ, ghép cặp', icon: 'clock', available: (i) => (i.quick ?? 0) >= 4 || (i.pairs ?? 0) >= 4, run: { kind: 'route', href: (id) => `/challenge/${id}` }, options: false },
   { id: 'read', label: 'Đọc bài', hint: 'Lý thuyết và đáp án', icon: 'guide', available: () => true, run: { kind: 'route', href: (id) => `/read/${id}` }, options: false },
 ]
 

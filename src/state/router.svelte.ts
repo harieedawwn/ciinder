@@ -11,6 +11,7 @@ export type Route =
   | { name: 'review'; id: string }
   | { name: 'key'; id: string }
   | { name: 'read'; id: string; section?: number }
+  | { name: 'challenge'; id: string }
   | { name: 'guide' }
   | { name: 'shared'; payload: string }
 
@@ -22,7 +23,7 @@ export function parseHash(hash: string): Route {
   if (a === 'new') return { name: 'new' }
   if (a === 'guide') return { name: 'guide' }
   if (a === 'read' && id) return { name: 'read', id, section: /^\d+$/.test(c) ? Number(c) : undefined }
-  if ((a === 'edit' || a === 'play' || a === 'result' || a === 'review' || a === 'key') && id) return { name: a, id }
+  if ((a === 'edit' || a === 'play' || a === 'result' || a === 'review' || a === 'key' || a === 'challenge') && id) return { name: a, id }
   return { name: 'home' }
 }
 

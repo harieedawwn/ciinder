@@ -10,6 +10,12 @@ describe('mode registry', () => {
     expect(availableModes({ scored: 0, study: 0, mind: 4 }).map((m) => m.id)).toEqual(['cards', 'read'])
   })
 
+  it('challenge needs 4 one-tap cards or 4 pairs', () => {
+    expect(availableModes({ scored: 3, study: 0, quick: 3 }).map((m) => m.id)).not.toContain('challenge')
+    expect(availableModes({ scored: 5, study: 0, quick: 4 }).map((m) => m.id)).toContain('challenge')
+    expect(availableModes({ scored: 0, study: 2, pairs: 4 }).map((m) => m.id)).toContain('challenge')
+  })
+
   it('review hint shows the due count', () => {
     const m = MODES.find((x) => x.id === 'review')!
     expect(modeHint(m, { scored: 5, study: 0, due: 8 })).toBe('8 câu đến hạn')
