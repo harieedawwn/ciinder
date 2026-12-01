@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-01T12:37Z
 Needs: P19
 Touches: src/views/Challenge/**, src/modes/registry.ts, src/state/progress.svelte.ts, src/state/router.svelte.ts
 Model: Sonnet 5.5 · medium — three small games on top of the existing player components and sounds
