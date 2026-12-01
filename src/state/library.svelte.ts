@@ -51,7 +51,7 @@ function newId(): string {
 
 export function summarize(source: string): Pick<SetEntry, 'title' | 'subject' | 'count'> {
   const { set: quiz } = parse(source)
-  return { title: quiz.title, subject: quiz.meta.subject, count: quiz.items.length }
+  return { title: quiz.title, subject: quiz.meta.subject, count: quiz.items.filter((it) => it.kind !== 'note').length }
 }
 
 /** Sets opened from a shared link: playable but not in the library until saved. */

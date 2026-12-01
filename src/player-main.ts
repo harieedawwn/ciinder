@@ -24,5 +24,5 @@ if (!source) {
   const now = Date.now()
   document.title = quiz.title
   void set(`set:${id}`, { id, title: quiz.title, source, createdAt: now, updatedAt: now })
-  void loadSettings().finally(() => mount(PlayerApp, { target, props: { id, title: quiz.title, subject: quiz.meta.subject, count: quiz.items.length } }))
+  void loadSettings().finally(() => mount(PlayerApp, { target, props: { id, title: quiz.title, subject: quiz.meta.subject, count: quiz.items.filter((it) => it.kind !== 'note').length } }))
 }
