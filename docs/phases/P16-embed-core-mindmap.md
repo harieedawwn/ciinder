@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-01 09:41 UTC
 Needs: -
 Touches: src/core/embeds/**, src/embeds/**, src/render/**, src/core/parse.ts, src/core/types.ts, src/core/issues.ts, src/play/Note.svelte, src/play/registry.ts, src/styles/rich.css, vite.player.config.ts, src/player/**
 Model: Opus 5.5 · medium — sets the embed architecture every later phase copies, plus the most taste-heavy renderer (mind map)
