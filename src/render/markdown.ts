@@ -1,7 +1,7 @@
 // Markdown subset → sanitized HTML (lazy chunk: marked + DOMPurify). Content is untrusted (share links, files).
 import DOMPurify from 'dompurify'
 import { Marked } from 'marked'
-import { extractMath, keywords, mathSource, restoreMath, type MathSpan } from './tokens'
+import { extractMath, highlights, keywords, mathSource, restoreMath, type MathSpan } from './tokens'
 
 export interface MdOptions {
   /** Inline only (options, statements, chips): no paragraphs, lists or tables. */
@@ -34,7 +34,7 @@ const PURIFY = { FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', '
 
 export function toHtml(src: string, opts: MdOptions, tex: Tex | null): string {
   const { text, math } = extractMath(src)
-  const body = keywords(text, !!opts.kw)
+  const body = highlights(keywords(text, !!opts.kw))
   const raw = opts.inline ? md.parseInline(body) : md.parse(body)
   const clean = DOMPurify.sanitize(raw as string, PURIFY)
   return restoreMath(clean, math, (m) => {

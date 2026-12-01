@@ -27,6 +27,9 @@
 .rich .math-src { white-space: pre-wrap; }
 .rich .math-err { color: var(--bad); }
 
+/* ==text== highlighter (docs/spec/embeds.md §1); one stroke per wrapped line. */
+.rich mark.hl { color: inherit; background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 68% / 100% 62%; padding: 0 0.12em; margin: 0 -0.12em; border-radius: 0.35em 0.2em 0.4em 0.25em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
 /* Essay keyword (outside masking modes it reads as a highlighter mark). */
 .rich mark.kw { color: inherit; background: none; position: relative; isolation: isolate; font-weight: 600; }
 

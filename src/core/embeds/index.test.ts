@@ -15,8 +15,9 @@ describe('embed registry', () => {
     expect(resolveEmbed('nien-bieu')).toBe('timeline')
     expect(resolveEmbed('python')).toBeNull()
   })
-  it('stub embeds keep the raw body', () => {
-    expect(parseEmbed('plot', ['y = x', 'x = 1'], {}, 3)).toEqual({ model: { raw: 'y = x\nx = 1' }, issues: [] })
+  it('unknown names keep the raw body; a bad body never throws', () => {
+    expect(parseEmbed('python', ['y = x'], {}, 3)).toEqual({ model: { raw: 'y = x' }, issues: [] })
+    for (const n of ['plot', 'bbt', 'chart', 'timeline', 'flow']) expect(() => parseEmbed(n, ['\u0000 ::: ->', '[[', '|||'], {}, 3)).not.toThrow()
   })
 })
 

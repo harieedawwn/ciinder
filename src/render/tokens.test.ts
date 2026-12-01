@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { extractMath, hasMath, keywords, plainHtml, restoreMath } from './tokens'
+import { highlights, extractMath, hasMath, keywords, plainHtml, restoreMath } from './tokens'
 
 describe('render tokens', () => {
   it('extracts inline and display math, keeps escaped dollars', () => {
@@ -31,5 +31,13 @@ describe('render tokens', () => {
   it('detects unescaped dollars only', () => {
     expect(hasMath('a $x$')).toBe(true)
     expect(hasMath('giá \\$5')).toBe(false)
+  })
+})
+
+describe('highlights', () => {
+  it('wraps ==text== on one line only', () => {
+    expect(highlights('a ==vuông góc== b')).toBe('a <mark class="hl">vuông góc</mark> b')
+    expect(highlights('x == y == z')).toBe('x == y == z')
+    expect(highlights('==a\nb==')).toBe('==a\nb==')
   })
 })

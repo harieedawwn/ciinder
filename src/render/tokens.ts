@@ -27,6 +27,9 @@ export function keywords(text: string, mark: boolean): string {
   return text.replace(KW, (_, inner: string) => (mark && inner.trim() ? `<mark class="kw" data-k="${n++}">${inner}</mark>` : inner))
 }
 
+/** `==text==` (single line) → highlighter `<mark class="hl">`. Run after extractMath so math never matches. */
+export const highlights = (text: string): string => text.replace(/==(?=\S)([^=\n]+?)(?<=\S)==/g, '<mark class="hl">$1</mark>')
+
 /** Puts rendered math back in place of its tokens. */
 export function restoreMath(html: string, math: MathSpan[], render: (m: MathSpan) => string): string {
   return html.replace(TOKEN, (m, i: string) => (math[+i] ? render(math[+i]) : m))
