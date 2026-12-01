@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-01T12:31:15Z
 Needs: P15, P16
 Touches: src/core/parse.ts, src/core/types.ts, src/core/grade.ts, src/core/issues.ts, src/core/srs.ts, src/play/Spot.svelte, src/play/registry.ts, src/state/progress.svelte.ts, src/modes/**, src/views/Home/**, src/views/Play/**, src/views/Editor/**, docs/FORMAT.md
 Model: Sonnet 5.5 · medium — new kind + scheduling against a precise spec, all unit-testable
